@@ -6,6 +6,8 @@ updatedDate: '2026-10-29'
 tags:
   - Tauri
   - WebDev
+series: 'Tauri 开发实践'
+seriesOrder: 1
 ---
 import Note from '/src/components/Note.astro';
 
@@ -37,3 +39,4 @@ WebView是一个类似浏览器的环境，可以执行HTML/CSS/JavaScript代码
 我先按这个分工记：界面交互留在前端，文件访问、数据库连接和跨窗口共享状态放在 Core。进程分开了，但耗时任务仍要安排好执行位置，`async` 也不会自动把计算变快。
 
 参考：[Tauri Process Model](https://v2.tauri.app/concept/process-model/)。
+

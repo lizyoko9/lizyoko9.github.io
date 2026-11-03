@@ -2,162 +2,129 @@
 import Search from './Search.astro';
 
 interface Props {
-    /** essay：随笔页的墨色安静版顶栏（去蓝、去底色、隐藏搜索） */
+    /** 随笔页沿用安静的墨色顶栏。 */
     tone?: 'default' | 'essay';
 }
 
 const { tone = 'default' } = Astro.props;
 const quiet = tone === 'essay';
 const currentPath = Astro.url.pathname;
-
-const navLink = (active: boolean) => `px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 hidden md:block ${
+const links = [
+    { href: '/', label: '首页' },
+    { href: '/blog/', label: '文章' },
+    { href: '/essays/', label: '随笔' },
+    { href: '/resume/', label: '简历' },
+];
+const isActive = (href: string) => href === '/'
+    ? currentPath === '/'
+    : currentPath.replace(/\/$/, '') === href.replace(/\/$/, '') || currentPath.startsWith(href);
+const navLink = (active: boolean) => [
+    'flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
     quiet
-        ? active
-            ? 'text-slate-900 dark:text-slate-100'
-            : 'text-slate-500 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
-        : active
-            ? 'text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/50'
-            : 'text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-}`;
+        ? active ? 'bg-slate-100 text-slate-950 dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+        : active ? 'bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300' : 'text-slate-600 hover:bg-slate-100 hover:text-primary-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-primary-300',
+].join(' ');
 ---
 
-<header
-    id="site-header"
-    data-tone={tone}
-    class={`sticky top-0 z-40 border-b transition-all duration-300 ${
-        quiet
-            ? 'bg-slate-50/85 dark:bg-slate-950/85 border-slate-200/50 dark:border-slate-800/50'
-            : 'bg-white/80 dark:bg-slate-900/80 border-slate-200/60 dark:border-slate-800/60'
-    }`}
->
-    <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <!-- Logo -->
-        <div class="flex items-center shrink-0 mr-4">
-            <a href="/" class={`text-xl font-bold font-mono transition-colors group flex items-center gap-1 ${
-                quiet
-                    ? 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
-                    : 'text-primary-600 dark:text-primary-400 hover:text-primary-500 dark:hover:text-primary-300'
-            }`}>
-                <span class="group-hover:rotate-[-8deg] transition-transform duration-300 inline-block">&lt;</span>
-                Lizlog
-                <span class="group-hover:rotate-[8deg] transition-transform duration-300 inline-block">/&gt;</span>
-            </a>
-        </div>
+<header id="site-header" data-tone={tone} class:list={[
+    'sticky top-0 z-40 border-b backdrop-blur-lg',
+    quiet ? 'border-slate-200/70 bg-slate-50/95 dark:border-slate-800/70 dark:bg-slate-950/95' : 'border-slate-200/70 bg-white/95 dark:border-slate-800/70 dark:bg-slate-900/95',
+]}>
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <a href="/" aria-label="Lizlog 首页" class:list={[
+            'flex shrink-0 items-center gap-1 rounded font-mono text-xl font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+            quiet ? 'text-slate-700 dark:text-slate-200' : 'text-primary-600 dark:text-primary-300',
+        ]}>
+            <span aria-hidden="true">&lt;</span>Lizlog<span aria-hidden="true">/&gt;</span>
+        </a>
 
-        <!-- 搜索（随笔页不放搜索框，保持安静） -->
-        {!quiet && (
-            <div class="flex-1 max-w-md mx-4 hidden sm:block">
-                <Search />
-            </div>
-        )}
+        {!quiet && <div class="mx-2 hidden min-w-0 flex-1 lg:block lg:max-w-xs"><Search id="desktop-search" /></div>}
 
-        <!-- 导航链接 -->
-        <div class="flex items-center space-x-1 shrink-0">
-            <a href="/" class={navLink(currentPath === '/' || currentPath.startsWith('/?'))}>
-                首页
-            </a>
-            <a href="/blog" class={navLink(currentPath.startsWith('/blog'))}>
-                文章
-            </a>
-            <a href="/essays" class={navLink(currentPath.startsWith('/essays'))}>
-                随笔
-            </a>
-            <a href="/resume" class={navLink(currentPath.startsWith('/resume'))}>
-                简历
-            </a>
-            <a href="https://github.com/lizyoko9" target="_blank" class={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 hidden md:inline-flex items-center gap-1 ${
-                quiet
-                    ? 'text-slate-500 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-            }`}>
-                GitHub
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-50"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            </a>
+        <div class="flex shrink-0 items-center gap-1">
+            <nav class="hidden items-center gap-1 lg:flex" aria-label="主导航">
+                {links.map((link) => <a href={link.href} class={navLink(isActive(link.href))} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>)}
+                <a href="https://github.com/lizyoko9" target="_blank" rel="noopener noreferrer" class={navLink(false)}>GitHub<span class="sr-only">（新窗口）</span></a>
+            </nav>
 
-            <!-- 主题切换 -->
-            <button id="theme-toggle" class="p-2.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/30 transition-all duration-200" aria-label="切换主题">
-                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5 transition-transform duration-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5 transition-transform duration-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+            <button type="button" id="theme-toggle" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="切换主题">
+                <svg id="theme-toggle-dark-icon" class="hidden h-5 w-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>
+                <svg id="theme-toggle-light-icon" class="hidden h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+            </button>
+
+            <button type="button" id="mobile-menu-toggle" aria-controls="mobile-menu" aria-expanded="false" aria-label="打开导航和搜索" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+                菜单
             </button>
         </div>
-    </nav>
+    </div>
+
+    <div id="mobile-menu" hidden class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-5 pt-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6 lg:hidden">
+        <nav aria-label="移动端导航" class="mb-4 grid grid-cols-2 gap-1">
+            {links.map((link) => <a href={link.href} class={navLink(isActive(link.href))} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>)}
+            <a href="https://github.com/lizyoko9" target="_blank" rel="noopener noreferrer" class={navLink(false)}>GitHub<span class="sr-only">（新窗口）</span></a>
+        </nav>
+        <Search id="mobile-search" />
+    </div>
 </header>
 
-<!-- 滚动玻璃效果 -->
+<style>
+    #mobile-menu[hidden] { display: none; }
+</style>
+
 <script>
     const header = document.getElementById('site-header');
+    const menuButton = document.getElementById('mobile-menu-toggle');
+    const menu = document.getElementById('mobile-menu');
 
-    if (header) {
-        const quiet = header.dataset.tone === 'essay';
-        const atTop = quiet
-            ? ['bg-slate-50/85', 'dark:bg-slate-950/85']
-            : ['bg-white/80', 'dark:bg-slate-900/80'];
-        const scrolled = quiet
-            ? ['backdrop-blur-lg', 'bg-slate-50/70', 'dark:bg-slate-950/70']
-            : ['backdrop-blur-lg', 'bg-white/70', 'dark:bg-slate-900/70'];
+    if (header && menuButton && menu) {
+        const setMenuOpen = (open: boolean, restoreFocus = false) => {
+            menu.hidden = !open;
+            menuButton.setAttribute('aria-expanded', String(open));
+            menuButton.setAttribute('aria-label', open ? '关闭导航和搜索' : '打开导航和搜索');
+            if (restoreFocus) menuButton.focus();
+        };
 
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 10) {
-                header.classList.add(...scrolled);
-                header.classList.remove(...atTop);
-            } else {
-                header.classList.remove(...scrolled);
-                header.classList.add(...atTop);
+        menuButton.addEventListener('click', () => setMenuOpen(menu.hidden));
+        menu.addEventListener('click', (event) => {
+            if (event.target instanceof Element && event.target.closest('a')) setMenuOpen(false);
+        });
+        document.addEventListener('click', (event) => {
+            if (event.target instanceof Node && !header.contains(event.target)) setMenuOpen(false);
+        });
+        header.addEventListener('keydown', (event) => {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.key === 'Escape' && !event.defaultPrevented && !menu.hidden) {
+                event.preventDefault();
+                setMenuOpen(false, true);
             }
+        });
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+            if (event.matches) setMenuOpen(false);
         });
     }
 </script>
 
 <script is:inline>
-    // 检查本地存储或系统偏好
-    if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-    } else {
-        document.documentElement.classList.remove('dark');
-    }
-
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const darkIcon = document.getElementById('theme-toggle-dark-icon');
-    const lightIcon = document.getElementById('theme-toggle-light-icon');
-
-    // 根据当前模式显示对应图标
-    if (document.documentElement.classList.contains('dark')) {
-        lightIcon.classList.remove('hidden');
-    } else {
-        darkIcon.classList.remove('hidden');
-    }
-
-    themeToggleBtn.addEventListener('click', function() {
-        // 旋转动画
-        const visibleIcon = document.documentElement.classList.contains('dark') ? lightIcon : darkIcon;
-        visibleIcon.style.transform = 'rotate(360deg)';
-
-        // 切换图标
-        darkIcon.classList.toggle('hidden');
-        lightIcon.classList.toggle('hidden');
-
-        // 切换模式并保存
-        if (localStorage.getItem('color-theme')) {
-            if (localStorage.getItem('color-theme') === 'light') {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('color-theme', 'dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('color-theme', 'light');
-            }
-        } else {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('color-theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('color-theme', 'dark');
-            }
-        }
-
-        // 重置旋转
-        setTimeout(() => {
-            visibleIcon.style.transform = '';
-        }, 500);
-    });
+    (() => {
+        const root = document.documentElement;
+        let savedTheme;
+        try { savedTheme = localStorage.getItem('color-theme'); } catch {}
+        const dark = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        root.classList.toggle('dark', dark);
+        const button = document.getElementById('theme-toggle');
+        const darkIcon = document.getElementById('theme-toggle-dark-icon');
+        const lightIcon = document.getElementById('theme-toggle-light-icon');
+        const syncIcons = () => {
+            const isDark = root.classList.contains('dark');
+            darkIcon.classList.toggle('hidden', isDark);
+            lightIcon.classList.toggle('hidden', !isDark);
+            button.setAttribute('aria-label', isDark ? '切换为浅色主题' : '切换为深色主题');
+        };
+        syncIcons();
+        button.addEventListener('click', () => {
+            root.classList.toggle('dark');
+            try { localStorage.setItem('color-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+            syncIcons();
+        });
+    })();
 </script>

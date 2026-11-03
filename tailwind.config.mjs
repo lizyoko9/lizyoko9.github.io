@@ -46,6 +46,8 @@ export default {
 			typography: (theme) => ({
 				DEFAULT: {
 					css: {
+						fontSize: '1.125rem',
+						lineHeight: '1.8',
 						'code::before': { content: '""' },
 						'code::after': { content: '""' },
 						code: {
@@ -63,7 +65,7 @@ export default {
 							boxShadow: theme('boxShadow.lg'),
 						},
 						'pre code': {
-							fontSize: '0.875rem',
+							fontSize: '1rem',
 							border: 'none',
 							backgroundColor: 'transparent',
 							padding: '0',
@@ -177,3 +179,4 @@ export default {
 		require('@tailwindcss/typography'),
 	],
 }
+

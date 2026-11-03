@@ -1,156 +1,119 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import 'katex/dist/katex.min.css';
 import '../styles/global.css';
-
-// 等宽字体（代码块）— 中英文正文与标题已改用自托管的方圆体/得意黑（见下方 <link>）
 import '@fontsource/sometype-mono/400.css';
 import '@fontsource/sometype-mono/500.css';
 import '@fontsource/sometype-mono/600.css';
 import '@fontsource/sometype-mono/700.css';
+import { AUTHOR_NAME, SITE_NAME, SITE_URL, SITE_DESCRIPTION, absoluteUrl } from '../lib/site';
 
 interface Props {
-	title: string;
-    description?: string;
-    wide?: boolean;
-    /** essay：随笔页统一使用墨色安静版顶栏/页脚 */
-    tone?: 'default' | 'essay';
+  title: string;
+  description?: string;
+  wide?: boolean;
+  tone?: 'default' | 'essay';
+  type?: 'website' | 'article';
+  publishedDate?: Date;
+  modifiedDate?: Date;
 }
-
-const { title, description = 'A programmer blog', wide = false, tone = 'default' } = Astro.props;
+const { title, description = SITE_DESCRIPTION, wide = false, tone = 'default',
+  type = 'website', publishedDate, modifiedDate } = Astro.props;
+const pageTitle = /Lizlog|Lizyoko/.test(title) ? title : `${title} | ${SITE_NAME}`;
+const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = absoluteUrl(pathname);
+const socialImage = absoluteUrl('/social-card.png');
+const structuredData = type === 'article' ? {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  url: canonical,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  image: [socialImage],
+  author: { '@type': 'Person', name: AUTHOR_NAME, url: absoluteUrl('/resume/'), sameAs: ['https://github.com/lizyoko9'] },
+  publisher: { '@type': 'Person', name: AUTHOR_NAME, url: SITE_URL },
+  datePublished: publishedDate?.toISOString(),
+  dateModified: (modifiedDate ?? publishedDate)?.toISOString(),
+  inLanguage: 'zh-CN',
+} : undefined;
 ---
 
 <!doctype html>
 <html lang="zh-CN" class="scroll-smooth">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
-		<link rel="preload" href="/fonts/smiley-sans/c61784b5352513a7975bc9d7b45dea36.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/smiley-sans/4055c8b28ab5185d0c2bf4a133043526.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/smiley-sans/db3e99cb0a4d5f8690366014e58fc334.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/smiley-sans/372dfd55fd80c211a9fb0d2b26f9a051.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/smiley-sans/58bb19d8d1fda1bf440ee80436bed78d.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/alimama-fangyuanti/regular/2cab97b047154ac611e82206cc40eb61.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/alimama-fangyuanti/regular/0f898ecaaf796aaeb55bc1bfd5adc8ee.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/alimama-fangyuanti/regular/bf698760739a9df708b4a1ff03888e49.woff2" as="font" type="font/woff2" crossorigin />
-		<!-- 得意黑 Smiley Sans（标题展示字体，已按 unicode-range 子集化，仅下载用到的字形） -->
-		<link rel="stylesheet" href="/fonts/smiley-sans/result.css" />
-		<!-- 阿里妈妈方圆体（中文正文字体，子集化；Regular + Bold 两个真实字重） -->
-		<link rel="stylesheet" href="/fonts/alimama-fangyuanti/regular/result.css" />
-		<link rel="stylesheet" href="/fonts/alimama-fangyuanti/bold/result.css" />
-		<script is:inline>
-			(() => {
-				try {
-					if (!sessionStorage.getItem('lizyoko:first-load-seen')) {
-						document.documentElement.classList.add('is-first-load');
-					}
-				} catch {
-					document.documentElement.classList.add('is-first-load');
-				}
-			})();
-		</script>
-		<meta name="generator" content={Astro.generator} />
-        <meta name="description" content={description} />
-		<title>{title}</title>
-	</head>
-	<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased">
-		<div id="site-loader" class="site-loader" role="status" aria-label="正在进入 Lizyoko">
-			<div class="site-loader__content">
-				<div class="site-loader__eyebrow">resume / blog</div>
-				<div class="site-loader__logo">Lizyoko</div>
-				<svg
-					class="site-loader__wave"
-					viewBox="0 0 260 46"
-					fill="none"
-					aria-hidden="true"
-					focusable="false"
-				>
-					<path
-						d="M8 27C25 8 43 8 60 27C77 46 95 46 112 27C129 8 147 8 164 27C181 46 199 46 216 27C233 8 248 10 252 18"
-						stroke="url(#loader-wave-gradient)"
-						stroke-width="7"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					/>
-					<defs>
-						<linearGradient id="loader-wave-gradient" x1="8" y1="27" x2="252" y2="27" gradientUnits="userSpaceOnUse">
-							<stop stop-color="#0ea5e9" />
-							<stop offset="0.48" stop-color="#06b6d4" />
-							<stop offset="1" stop-color="#fb7185" />
-						</linearGradient>
-					</defs>
-				</svg>
-			</div>
-		</div>
-		<Header tone={tone} />
-		<script is:inline>
-			// 致坂本龙一（1952–2023）—— 给打开控制台的人
-			console.log(
-				'%cArs longa, vita brevis.%c\n人生朝露，艺术千秋 —— 坂本龍一 1952–2023',
-				'font-style: italic; font-size: 13px; color: #94a3b8;',
-				'font-size: 11px; color: #64748b;'
-			);
-		</script>
-		<main class={`flex-grow w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 ${wide ? 'max-w-6xl xl:max-w-[90rem]' : 'max-w-4xl'}`}>
-			<slot />
-		</main>
-		<Footer tone={tone} />
-		<button
-			id="back-to-top"
-			aria-label="返回顶部"
-			class={`fixed bottom-6 right-6 z-50 p-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 ${
-				tone === 'essay'
-					? 'bg-slate-700 text-slate-50 hover:bg-slate-900 dark:bg-slate-300 dark:text-slate-900 dark:hover:bg-slate-100'
-					: 'bg-primary-600 text-white hover:bg-primary-700 hover:shadow-xl dark:bg-primary-500 dark:hover:bg-primary-400'
-			}`}
-		>
-			<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-		</button>
-		<script>
-			const btn = document.getElementById('back-to-top')!;
-			window.addEventListener('scroll', () => {
-				if (window.scrollY > 300) {
-					btn.classList.remove('opacity-0', 'pointer-events-none');
-					btn.classList.add('opacity-100');
-				} else {
-					btn.classList.add('opacity-0', 'pointer-events-none');
-					btn.classList.remove('opacity-100');
-				}
-			});
-			btn.addEventListener('click', () => {
-				window.scrollTo({ top: 0, behavior: 'smooth' });
-			});
-		</script>
-		<script>
-			const root = document.documentElement;
-
-			if (root.classList.contains('is-first-load')) {
-				const startedAt = performance.now();
-				const minVisibleMs = 420;
-				const maxVisibleMs = 900;
-
-				const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-				const fontReady = 'fonts' in document ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
-
-				const finishLoading = () => {
-					try {
-						sessionStorage.setItem('lizyoko:first-load-seen', 'true');
-					} catch {}
-
-					root.classList.add('is-leaving-first-load');
-
-					window.setTimeout(() => {
-						root.classList.remove('is-first-load', 'is-leaving-first-load');
-					}, 320);
-				};
-
-				Promise.race([fontReady, wait(maxVisibleMs)]).then(() => {
-					const elapsed = performance.now() - startedAt;
-					window.setTimeout(finishLoading, Math.max(0, minVisibleMs - elapsed));
-				});
-			}
-		</script>
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Lizlog 技术文章" href="/rss.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lizlog — Lizyoko 的通信与 AI 技术笔记" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content="Lizlog — Lizyoko 的通信与 AI 技术笔记" />
+    {publishedDate && <meta property="article:published_time" content={publishedDate.toISOString()} />}
+    {modifiedDate && <meta property="article:modified_time" content={modifiedDate.toISOString()} />}
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
+    <!-- 保留中文字体子集化，让浏览器按页面所需字形加载。 -->
+    <link rel="stylesheet" href="/fonts/smiley-sans/result.css" />
+    <link rel="stylesheet" href="/fonts/alimama-fangyuanti/regular/result.css" />
+    <link rel="stylesheet" href="/fonts/alimama-fangyuanti/bold/result.css" />
+    <script is:inline>
+      try {
+        const preference = localStorage.getItem('color-theme');
+        document.documentElement.classList.toggle('dark', preference === 'dark' ||
+          (!preference && window.matchMedia('(prefers-color-scheme: dark)').matches));
+      } catch {
+        document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+    </script>
+  </head>
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+    <a href="#main-content" class="skip-link">跳到正文</a>
+    <Header tone={tone} />
+    <main id="main-content" tabindex="-1" class={`flex-grow w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 ${wide ? 'max-w-6xl xl:max-w-[90rem]' : 'max-w-4xl'}`}>
+      <slot />
+    </main>
+    <Footer tone={tone} />
+    <button
+      id="back-to-top"
+      aria-label="返回顶部"
+      class={`fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 ${tone === 'essay'
+        ? 'bg-slate-700 text-slate-50 hover:bg-slate-900 dark:bg-slate-300 dark:text-slate-900'
+        : 'bg-primary-600 text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-400'}`}
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+    <script>
+      const button = document.getElementById('back-to-top');
+      const updateBackToTop = () => {
+        const visible = window.scrollY > 300;
+        button?.classList.toggle('opacity-0', !visible);
+        button?.classList.toggle('pointer-events-none', !visible);
+        button?.classList.toggle('opacity-100', visible);
+        button?.setAttribute('tabindex', visible ? '0' : '-1');
+        button?.setAttribute('aria-hidden', String(!visible));
+      };
+      window.addEventListener('scroll', updateBackToTop, { passive: true });
+      updateBackToTop();
+      button?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+      });
+    </script>
+  </body>
 </html>

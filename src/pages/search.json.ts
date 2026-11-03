@@ -1,14 +1,15 @@
 import { getCollection } from 'astro:content';
+import { getPublishedPosts, getPostUrl } from '../lib/posts';
 
 export async function GET() {
-    const posts = await getCollection('blog');
+    const posts = await getPublishedPosts();
     const essays = await getCollection('essays');
 
     const searchList = [
         ...posts.map(post => ({
             title: post.data.title,
             description: post.data.description,
-            url: `/blog/${post.id}/`,
+            url: getPostUrl(post),
             body: post.body,
         })),
         ...essays.map(essay => ({
@@ -25,3 +26,4 @@ export async function GET() {
         },
     });
 }
+

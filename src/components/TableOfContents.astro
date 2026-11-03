@@ -2,14 +2,12 @@
 import type { MarkdownHeading } from 'astro';
 
 interface Props {
-  headings: MarkdownHeading[];
+    headings: MarkdownHeading[];
 }
 
 const { headings } = Astro.props;
-
-// 仅展示 h2 和 h3，避免层级过深
 const toc = headings
-    .filter((h) => h.depth > 1 && h.depth <= 3)
+    .filter((heading) => heading.depth > 1 && heading.depth <= 3)
     .map((heading) => ({
         ...heading,
         anchor: ('slug' in heading ? heading.slug : undefined) ?? ('id' in heading ? heading.id : undefined),
@@ -17,72 +15,208 @@ const toc = headings
     .filter((heading) => heading.anchor);
 ---
 
-<nav class="toc-container" aria-label="目录导航">
+<nav class="toc-container not-prose" aria-label="文章目录">
     {toc.length > 0 ? (
-        <ul class="space-y-0.5 text-sm">
+        <ul class="toc-list">
             {toc.map((heading) => (
-                <li class={`${heading.depth === 3 ? 'ml-4' : ''}`}>
-                    <a
-                        href={`#${heading.anchor}`}
-                        class="group flex items-center gap-2 py-1.5 pl-3 pr-2 rounded-r-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-all duration-200 border-l-2 border-transparent"
-                    >
-                        <!-- 活跃指示圆点 -->
-                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 group-hover:bg-primary-400 transition-colors duration-200 shrink-0"></span>
-                        <span class="truncate">{heading.text}</span>
+                <li class:list={{ 'toc-child': heading.depth === 3 }}>
+                    <a href={`#${heading.anchor}`} data-toc-link data-heading-id={heading.anchor}>
+                        <span class="toc-dot" aria-hidden="true"></span>
+                        <span class="toc-label">{heading.text}</span>
                     </a>
                 </li>
             ))}
         </ul>
     ) : (
-        <p class="text-sm text-slate-400 dark:text-slate-500 italic">本文暂无目录</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 italic">本文暂无目录</p>
     )}
 </nav>
 
+<style>
+    .toc-container {
+        max-height: min(55vh, 32rem);
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-gutter: stable;
+        padding: 0.2rem 0.3rem 0.2rem 0;
+    }
+
+    @media (min-width: 1024px) {
+        .toc-container {
+            max-height: calc(100vh - 9rem);
+            max-height: calc(100dvh - 9rem);
+        }
+    }
+
+    .toc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 0.875rem;
+        line-height: 1.6;
+    }
+
+    .toc-list li + li {
+        margin-top: 0.15rem;
+    }
+
+    .toc-child {
+        margin-left: 0.85rem;
+    }
+
+    .toc-list a {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        min-height: 2.5rem;
+        padding: 0.55rem 0.5rem 0.55rem 0.65rem;
+        border-left: 2px solid transparent;
+        border-radius: 0 0.5rem 0.5rem 0;
+        color: #475569;
+        text-decoration: none;
+        transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .toc-label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .toc-dot {
+        flex: none;
+        width: 0.375rem;
+        height: 0.375rem;
+        margin-top: 0.5rem;
+        border-radius: 50%;
+        background: #94a3b8;
+    }
+
+    .toc-list a:hover {
+        color: #0f172a;
+        background: #f1f5f9;
+    }
+
+    .toc-list a:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+    }
+
+    .toc-list a[aria-current="location"] {
+        color: #1d4ed8;
+        border-left-color: #2563eb;
+        background: #eff6ff;
+        font-weight: 600;
+    }
+
+    .toc-list a[aria-current="location"] .toc-dot {
+        background: #2563eb;
+    }
+
+    :global(.dark) .toc-list a {
+        color: #cbd5e1;
+    }
+
+    :global(.dark) .toc-list a:hover {
+        color: #f8fafc;
+        background: #1e293b;
+    }
+
+    :global(.dark) .toc-list a[aria-current="location"] {
+        color: #7dd3fc;
+        border-left-color: #38bdf8;
+        background: #082f49;
+    }
+
+    :global(.dark) .toc-list a[aria-current="location"] .toc-dot {
+        background: #38bdf8;
+    }
+</style>
+
 <script>
-    // 滚动高亮：带圆点指示器
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            const id = entry.target.getAttribute('id');
-            const link = document.querySelector(`.toc-container a[href="#${id}"]`);
-            if (!link) return;
+    let cleanup = () => {};
 
-            if (entry.isIntersecting && entry.intersectionRatio > 0) {
-                // 重置所有链接
-                document.querySelectorAll('.toc-container a').forEach((a) => {
-                    a.classList.remove(
-                        'text-primary-700', 'dark:text-primary-300', 'font-semibold',
-                        'border-primary-500', 'bg-primary-50', 'dark:bg-primary-950/30'
-                    );
-                    a.classList.add('text-slate-500', 'dark:text-slate-400', 'border-transparent');
-                    // 重置圆点
-                    const dot = a.querySelector('span');
-                    if (dot) {
-                        dot.classList.remove('bg-primary-500', 'w-2', 'h-2');
-                        dot.classList.add('bg-slate-300', 'dark:bg-slate-600', 'w-1.5', 'h-1.5');
-                    }
-                });
+    function initTableOfContents() {
+        cleanup();
 
-                // 高亮当前链接
-                link.classList.remove('text-slate-500', 'dark:text-slate-400', 'border-transparent');
-                link.classList.add(
-                    'text-primary-700', 'dark:text-primary-300', 'font-semibold',
-                    'border-primary-500', 'bg-primary-50/50', 'dark:bg-primary-950/20'
-                );
-                // 高亮圆点
-                const dot = link.querySelector('span');
-                if (dot) {
-                    dot.classList.remove('bg-slate-300', 'dark:bg-slate-600', 'w-1.5', 'h-1.5');
-                    dot.classList.add('bg-primary-500', 'w-2', 'h-2');
+        const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+        const article = document.getElementById('article-content') ?? document.querySelector('article');
+        if (!links.length || !article) return;
+
+        const linksByHeading = new Map<string, HTMLAnchorElement[]>();
+        for (const link of links) {
+            const id = link.dataset.headingId;
+            if (id) linksByHeading.set(id, [...(linksByHeading.get(id) ?? []), link]);
+        }
+
+        const headings = Array.from(article.querySelectorAll<HTMLElement>('h2[id], h3[id]'))
+            .filter((heading) => linksByHeading.has(heading.id));
+        if (!headings.length) return;
+
+        let currentId = '';
+        let frame = 0;
+        let disposed = false;
+
+        const update = () => {
+            frame = 0;
+            if (disposed) return;
+
+            const header = document.getElementById('site-header');
+            const threshold = (header?.getBoundingClientRect().bottom ?? 64) + 24;
+            let active = headings[0];
+
+            for (const heading of headings) {
+                if (heading.getBoundingClientRect().top <= threshold) active = heading;
+                else break;
+            }
+
+            if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+                active = headings[headings.length - 1];
+            }
+
+            if (active.id === currentId) return;
+            currentId = active.id;
+
+            for (const [id, headingLinks] of linksByHeading) {
+                for (const link of headingLinks) {
+                    if (id === currentId) link.setAttribute('aria-current', 'location');
+                    else link.removeAttribute('aria-current');
                 }
             }
-        });
-    }, {
-        rootMargin: '-80px 0px -60% 0px',
-        threshold: 0.1,
-    });
+        };
 
-    // 监听所有 h2, h3
-    document.querySelectorAll('article h2[id], article h3[id]').forEach((h) => {
-        observer.observe(h);
-    });
+        const scheduleUpdate = () => {
+            if (!disposed && !frame) frame = window.requestAnimationFrame(update);
+        };
+
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate);
+        window.addEventListener('load', scheduleUpdate);
+        window.addEventListener('hashchange', scheduleUpdate);
+
+        // Fonts and asynchronously rendered diagrams can move section positions.
+        const resizeObserver = new ResizeObserver(scheduleUpdate);
+        resizeObserver.observe(article);
+        void document.fonts.ready.then(scheduleUpdate);
+        scheduleUpdate();
+
+        cleanup = () => {
+            disposed = true;
+            window.cancelAnimationFrame(frame);
+            resizeObserver.disconnect();
+            window.removeEventListener('scroll', scheduleUpdate);
+            window.removeEventListener('resize', scheduleUpdate);
+            window.removeEventListener('load', scheduleUpdate);
+            window.removeEventListener('hashchange', scheduleUpdate);
+        };
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTableOfContents, { once: true });
+    } else {
+        initTableOfContents();
+    }
+    document.addEventListener('astro:page-load', initTableOfContents);
+    document.addEventListener('astro:before-swap', () => cleanup());
 </script>
+

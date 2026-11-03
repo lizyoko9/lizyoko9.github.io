@@ -10,6 +10,10 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     heroImage: image().optional(),
     tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+    featured: z.boolean().default(false),
+    series: z.string().optional(),
+    seriesOrder: z.number().int().positive().optional(),
   }),
 });
 
@@ -25,3 +29,4 @@ const essays = defineCollection({
 });
 
 export const collections = { blog, essays };
+

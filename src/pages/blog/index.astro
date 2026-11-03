@@ -1,149 +1,157 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedPosts, getPostTags, getPostTopic, getPostUrl, TOPICS } from '../../lib/posts';
 
-const posts = (await getCollection('blog')).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-
-const allTags = Array.from(
-    new Set(posts.flatMap((post) => post.data.tags.length ? post.data.tags : [post.id.split('/')[0]]))
-).sort((a, b) => a.localeCompare(b));
+const posts = await getPublishedPosts();
+const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a.localeCompare(b));
 ---
 
-<Layout title="文章 | Lizlog" description="所有文章归档">
-    <section>
-        <!-- 页面标题 -->
-        <div class="mb-10">
-            <h1 class="text-3xl md:text-4xl font-display font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-                所有文章
-            </h1>
-            <p class="mt-2 text-slate-500 dark:text-slate-400">
-                共 {posts.length} 篇文章
-            </p>
-            <div class="mt-4 h-1 w-16 bg-gradient-to-r from-primary-500 to-primary-300 rounded-full"></div>
-        </div>
-
+<Layout title="文章 | Lizlog" description="按 Agent、AI Systems、通信与开发实践浏览 Lizyoko 的技术文章与系列学习笔记。">
+    <section data-archive>
         <div class="mb-8">
-            <div class="tag-filter-panel" data-tag-filter-panel>
-                <div class="flex flex-wrap gap-2" data-tag-filter>
-                    <button type="button" class="tag tag-filter is-active" data-tag="all">全部</button>
-                    {allTags.map((tag) => (
-                        <button type="button" class="tag tag-filter" data-tag={tag}>{tag}</button>
-                    ))}
-                </div>
-            </div>
-            {allTags.length > 6 && (
-                <button type="button" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary-600 transition hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300" data-tag-toggle aria-expanded="false">
-                    <span data-tag-toggle-label>展开标签</span>
-                    <svg class="h-3.5 w-3.5 transition-transform" data-tag-toggle-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
-                </button>
-            )}
+            <h1 class="text-3xl md:text-4xl font-display font-extrabold tracking-tight text-slate-900 dark:text-slate-100">所有文章</h1>
+            <p class="mt-3 text-slate-600 dark:text-slate-300">按主题阅读，也可以通过标签寻找具体技术。</p>
         </div>
 
-        <p class="mb-5 hidden text-sm text-slate-500 dark:text-slate-400" data-empty-state>
-            暂无对应标签的文章。
+        <nav class="mb-5" aria-label="按主题浏览文章">
+            <p class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">主题</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="/blog/" class="tag tag-filter archive-filter is-active" data-filter="topic" data-value="" aria-current="true">全部主题</a>
+                {TOPICS.map((topic) => (
+                    <a href={`/blog/?topic=${topic.slug}`} class="tag tag-filter archive-filter" data-filter="topic" data-value={topic.slug}>
+                        {topic.title}
+                        <span class="ml-1.5" aria-label={`${posts.filter((post) => getPostTopic(post).slug === topic.slug).length} 篇文章`}>
+                            {posts.filter((post) => getPostTopic(post).slug === topic.slug).length}
+                        </span>
+                    </a>
+                ))}
+            </div>
+        </nav>
+
+        <details class="mb-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900" data-tag-details>
+            <summary class="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">按技术标签细分</summary>
+            <nav class="mt-3 flex flex-wrap gap-2" aria-label="按技术标签筛选">
+                <a href="/blog/" class="tag tag-filter archive-filter is-active" data-filter="tag" data-value="" aria-current="true">全部标签</a>
+                {allTags.map((tag) => (
+                    <a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="tag tag-filter archive-filter" data-filter="tag" data-value={tag}>{tag}</a>
+                ))}
+            </nav>
+        </details>
+
+        <p class="mb-5 text-sm text-slate-600 dark:text-slate-300" role="status" aria-live="polite" aria-atomic="true" data-filter-count>共 {posts.length} 篇文章</p>
+        <p class="mb-5 rounded-xl bg-slate-100 p-5 text-slate-700 dark:bg-slate-900 dark:text-slate-200" data-empty-state hidden>
+            这个主题和标签组合下还没有文章。
+            <a href="/blog/" class="ml-1 underline text-primary-700 dark:text-primary-300" data-filter="reset" data-value="">查看全部文章</a>
         </p>
 
         <div class="grid gap-6" data-post-list>
-            {posts.map((post, index) => {
-                const tags = post.data.tags.length ? post.data.tags : [post.id.split('/')[0]];
-
+            {posts.map((post) => {
+                const tags = getPostTags(post);
+                const topic = getPostTopic(post);
                 return (
-                <article data-post-card data-tags={JSON.stringify(tags)} class="group relative bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-800/60 overflow-hidden card-hover animate-fade-in-up" style={`animation-delay: ${0.05 + index * 0.06}s`}>
-                    <!-- 左侧渐变装饰条 -->
-                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary-500 via-sky-400 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
-                    <div class="p-6 md:p-8">
-                        <div class="flex items-center gap-3 mb-3">
-                            <span class="tag text-xs">
-                                {post.data.pubDate.toLocaleDateString('zh-CN', {
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric',
-                                })}
-                            </span>
-                            {tags.slice(0, 4).map((tag) => (
-                                <span class="font-mono text-xs text-primary-600 dark:text-primary-400 rounded-full bg-primary-50 px-2.5 py-1 dark:bg-slate-800">
-                                    {tag}
-                                </span>
-                            ))}
-                        </div>
-
-                        <h2 class="text-xl md:text-2xl font-bold mb-2">
-                            <a href={`/blog/${post.id}/`} class="text-slate-900 dark:text-slate-100 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                                {post.data.title}
-                            </a>
-                        </h2>
-
-                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {post.data.description}
-                        </p>
-
-                        <div class="mt-4">
-                            <a href={`/blog/${post.id}/`} class="link-underline text-primary-600 dark:text-primary-400 text-sm font-medium inline-flex items-center gap-1">
-                                阅读全文
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-0.5 transition-transform">
-                                    <path d="M5 12h14M12 5l7 7-7 7"/>
-                                </svg>
+                    <article data-post-card data-topic={topic.slug} data-tags={JSON.stringify(tags)} class="group relative rounded-xl border border-slate-200 bg-white shadow-sm card-hover dark:border-slate-800 dark:bg-slate-900">
+                        <div class="p-5 sm:p-6 md:p-8">
+                            <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600 dark:text-slate-300">
+                                <time datetime={post.data.pubDate.toISOString()} class="whitespace-nowrap">
+                                    {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                </time>
+                                <a href={`/blog/?topic=${topic.slug}`} class="text-primary-700 underline-offset-4 hover:underline dark:text-primary-300" data-filter="topic" data-value={topic.slug}>{topic.title}</a>
+                                {post.data.series && <span>{post.data.series} · {post.data.seriesOrder}</span>}
+                            </div>
+                            <h2 class="mb-3 text-xl font-bold leading-snug md:text-2xl">
+                                <a href={getPostUrl(post)} class="text-slate-900 transition-colors hover:text-primary-600 dark:text-slate-100 dark:hover:text-primary-400">{post.data.title}</a>
+                            </h2>
+                            <p class="leading-7 text-slate-600 dark:text-slate-300">{post.data.description}</p>
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                {tags.map((tag) => (
+                                    <a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="inline-flex min-h-9 items-center rounded-full bg-primary-50 px-3 py-1 text-sm text-primary-700 hover:underline dark:bg-slate-800 dark:text-primary-300" data-filter="tag" data-value={tag}>{tag}</a>
+                                ))}
+                            </div>
+                            <a href={getPostUrl(post)} class="link-underline mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-700 dark:text-primary-300" aria-label={`阅读全文：${post.data.title}`}>
+                                阅读全文 <span aria-hidden="true">→</span>
                             </a>
                         </div>
-                    </div>
-                </article>
+                    </article>
                 );
             })}
         </div>
     </section>
 </Layout>
 
+<style>
+    .archive-filter {
+        min-height: 2.75rem;
+        font-size: 0.875rem;
+    }
+    [data-archive] a:focus-visible,
+    [data-archive] summary:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 3px;
+    }
+    [data-post-card][hidden], [data-empty-state][hidden] {
+        display: none;
+    }
+</style>
+
 <script>
-    const filterRoot = document.querySelector('[data-tag-filter]');
-    const filterPanel = document.querySelector<HTMLElement>('[data-tag-filter-panel]');
-    const toggleButton = document.querySelector<HTMLButtonElement>('[data-tag-toggle]');
-    const toggleLabel = document.querySelector<HTMLElement>('[data-tag-toggle-label]');
-    const toggleIcon = document.querySelector<SVGElement>('[data-tag-toggle-icon]');
-    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag]'));
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-card]'));
-    const emptyState = document.querySelector<HTMLElement>('[data-empty-state]');
+    const root = document.querySelector<HTMLElement>('[data-archive]');
+    if (root) {
+        const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[data-filter]'));
+        const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-post-card]'));
+        const count = root.querySelector<HTMLElement>('[data-filter-count]');
+        const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
+        const tagDetails = root.querySelector<HTMLDetailsElement>('[data-tag-details]');
+        const topics = new Set(links.filter((link) => link.dataset.filter === 'topic').map((link) => link.dataset.value ?? ''));
+        const tags = new Set(cards.flatMap((card) => JSON.parse(card.dataset.tags ?? '[]') as string[]));
+        let state = { topic: '', tag: '' };
 
-    const applyFilter = (tag: string) => {
-        let visibleCount = 0;
+        const makeUrl = (topic: string, tag: string) => {
+            const url = new URL('/blog/', window.location.origin);
+            if (topic) url.searchParams.set('topic', topic);
+            if (tag) url.searchParams.set('tag', tag);
+            return `${url.pathname}${url.search}`;
+        };
 
-        cards.forEach((card) => {
-            const tags = JSON.parse(card.dataset.tags ?? '[]') as string[];
-            const visible = tag === 'all' || tags.includes(tag);
+        const applyFromUrl = () => {
+            const params = new URLSearchParams(window.location.search);
+            const topic = params.get('topic') ?? '';
+            const tag = params.get('tag') ?? '';
+            state = { topic: topics.has(topic) ? topic : '', tag: tags.has(tag) ? tag : '' };
+            let visible = 0;
+            cards.forEach((card) => {
+                const cardTags = JSON.parse(card.dataset.tags ?? '[]') as string[];
+                const matches = (!state.topic || card.dataset.topic === state.topic) && (!state.tag || cardTags.includes(state.tag));
+                card.hidden = !matches;
+                if (matches) visible += 1;
+            });
+            links.forEach((link) => {
+                const kind = link.dataset.filter;
+                const value = link.dataset.value ?? '';
+                const nextTopic = kind === 'topic' ? value : kind === 'reset' ? '' : state.topic;
+                const nextTag = kind === 'tag' ? value : '';
+                link.href = makeUrl(nextTopic, nextTag);
+                const active = kind === 'topic' ? state.topic === value : kind === 'tag' && state.tag === value;
+                if (link.classList.contains('tag-filter')) {
+                    link.classList.toggle('is-active', active);
+                    link.setAttribute('aria-current', active ? 'true' : 'false');
+                }
+            });
+            if (count) count.textContent = state.topic || state.tag ? `找到 ${visible} 篇文章，共 ${cards.length} 篇` : `共 ${cards.length} 篇文章`;
+            if (emptyState) emptyState.hidden = visible > 0;
+            if (state.tag && tagDetails) tagDetails.open = true;
+        };
 
-            card.toggleAttribute('hidden', !visible);
-            if (visible) visibleCount += 1;
+        root.addEventListener('click', (event) => {
+            if (!(event instanceof MouseEvent) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const target = event.target instanceof Element ? event.target : null;
+            const link = target?.closest<HTMLAnchorElement>('a[data-filter]');
+            if (!link || !root.contains(link)) return;
+            event.preventDefault();
+            const destination = new URL(link.href);
+            if (destination.href !== window.location.href) window.history.pushState(null, '', destination);
+            applyFromUrl();
         });
-
-        buttons.forEach((button) => {
-            const active = button.dataset.tag === tag;
-            button.classList.toggle('is-active', active);
-            button.setAttribute('aria-pressed', String(active));
-        });
-
-        if (emptyState) {
-            emptyState.classList.toggle('hidden', visibleCount > 0);
-        }
-    };
-
-    filterRoot?.addEventListener('click', (event) => {
-        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-tag]');
-        if (!button?.dataset.tag) return;
-
-        applyFilter(button.dataset.tag);
-    });
-
-    toggleButton?.addEventListener('click', () => {
-        const expanded = filterPanel?.classList.toggle('is-expanded') ?? false;
-
-        toggleButton.setAttribute('aria-expanded', String(expanded));
-        if (toggleLabel) toggleLabel.textContent = expanded ? '收起标签' : '展开标签';
-        toggleIcon?.classList.toggle('rotate-180', expanded);
-    });
-
-    applyFilter('all');
+        window.addEventListener('popstate', applyFromUrl);
+        applyFromUrl();
+    }
 </script>

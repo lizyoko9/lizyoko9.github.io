@@ -83,7 +83,7 @@ const { caption, label, source, width, bare = false } = Astro.props;
 
   .figure-caption {
     margin-top: 0.85rem;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     line-height: 1.65;
     color: #475569;
     text-align: center;
@@ -99,7 +99,7 @@ const { caption, label, source, width, bare = false } = Astro.props;
     content: '图 ' counter(figure-counter);
     margin-right: 0.4rem;
     font-family: 'Sometype Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: #2563eb;
   }
@@ -107,7 +107,7 @@ const { caption, label, source, width, bare = false } = Astro.props;
   .figure-label {
     margin-right: 0.4rem;
     font-family: 'Sometype Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: #2563eb;
   }
@@ -120,11 +120,12 @@ const { caption, label, source, width, bare = false } = Astro.props;
   .figure-source {
     display: block;
     margin-top: 0.3rem;
-    font-size: 0.72rem;
-    color: #94a3b8;
+    font-size: 0.875rem;
+    color: #475569;
   }
 
   :global(.dark) .figure-source {
-    color: #64748b;
+    color: #cbd5e1;
   }
 </style>
+

@@ -1,95 +1,178 @@
-<div class="relative group">
-    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-        <svg class="w-4 h-4 text-slate-400 dark:text-slate-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
-        </svg>
-    </div>
-    <input type="search" id="search-input" class="block w-full p-2 pl-10 text-sm text-slate-900 border border-slate-300 rounded-lg bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all duration-300 ease-in-out dark:bg-slate-800 dark:border-slate-700 dark:placeholder-slate-400 dark:text-slate-100 dark:focus:ring-primary-500/30 dark:focus:border-primary-500 shadow-sm focus:shadow-md" placeholder="搜索文章..." required>
+---
+interface Props { id: string; }
+const { id } = Astro.props;
+const inputId = id + '-input';
+const resultsId = id + '-results';
+const hintId = id + '-hint';
+---
 
-    <div id="search-results" class="absolute z-50 w-64 mt-1 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 hidden max-h-96 overflow-y-auto">
-        <!-- Results will be injected here -->
+<div class="relative" data-site-search role="search" aria-label="搜索文章">
+    <label for={inputId} class="sr-only">搜索文章</label>
+    <div class="relative">
+        <svg class="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" fill="none" viewBox="0 0 20 20"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" /></svg>
+        <input type="search" id={inputId} data-search-input aria-controls={resultsId} aria-describedby={hintId} autocomplete="off" spellcheck="false" placeholder="搜索文章…" class="block min-h-11 w-full rounded-lg border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-base text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 lg:text-sm" />
     </div>
+    <span id={hintId} class="sr-only">输入至少两个字符，使用上下方向键浏览结果，Escape 关闭结果。</span>
+    <div class="sr-only" data-search-status role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id={resultsId} data-search-panel hidden role="region" aria-label="文章搜索结果" class="relative z-50 mt-2 max-h-80 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800 lg:absolute lg:min-w-80"></div>
 </div>
 
+<style>
+    [data-search-panel][hidden] { display: none; }
+</style>
+
 <script>
-    import Fuse from 'fuse.js';
+    import type Fuse from 'fuse.js';
 
-    let fuse;
-    const searchInput = document.getElementById('search-input');
-    const searchResults = document.getElementById('search-results');
+    interface SearchEntry {
+        title: string;
+        description?: string;
+        body: string;
+        url: string;
+    }
 
-    async function initSearch() {
-        if (fuse) return;
-
-        try {
-            const response = await fetch('/search.json');
-            const data = await response.json();
-
-            fuse = new Fuse(data, {
-                keys: [
-                    { name: 'title', weight: 0.7 },
-                    { name: 'body', weight: 0.3 }
-                ],
-                includeScore: true,
+    // Both instances share the index and lazily loaded library, but keep separate UI state.
+    let indexPromise: Promise<Fuse<SearchEntry>> | undefined;
+    function getIndex() {
+        if (!indexPromise) {
+            indexPromise = Promise.all([
+                fetch('/search.json').then(async (response) => {
+                    if (!response.ok) throw new Error('Search index unavailable');
+                    return await response.json() as SearchEntry[];
+                }),
+                import('fuse.js'),
+            ]).then(([entries, { default: Fuse }]) => new Fuse(entries, {
+                keys: [{ name: 'title', weight: 0.7 }, { name: 'body', weight: 0.3 }],
                 threshold: 0.4,
+            })).catch((error) => {
+                indexPromise = undefined;
+                throw error;
             });
-        } catch (e) {
-            console.error('Failed to load search index:', e);
         }
+        return indexPromise;
     }
 
-    function debounce(func, wait) {
-        let timeout;
-        return function(...args) {
-            clearTimeout(timeout);
-            timeout = setTimeout(() => func.apply(this, args), wait);
+    document.querySelectorAll<HTMLElement>('[data-site-search]').forEach((root) => {
+        const input = root.querySelector<HTMLInputElement>('[data-search-input]');
+        const panel = root.querySelector<HTMLElement>('[data-search-panel]');
+        const status = root.querySelector<HTMLElement>('[data-search-status]');
+        if (!input || !panel || !status) return;
+
+        let composing = false;
+        let requestVersion = 0;
+        let debounceTimer: ReturnType<typeof setTimeout>;
+        const resultLinks = () => Array.from(panel.querySelectorAll<HTMLAnchorElement>('a'));
+        const closeResults = () => {
+            requestVersion += 1;
+            clearTimeout(debounceTimer);
+            panel.hidden = true;
+            status.textContent = '';
         };
-    }
+        const showMessage = (message: string, retry = false) => {
+            const text = document.createElement('p');
+            text.className = 'px-4 py-3 text-sm leading-6 text-slate-600 dark:text-slate-300';
+            text.textContent = message;
+            panel.replaceChildren(text);
+            if (retry) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = '重试搜索';
+                button.className = 'mx-4 mb-3 min-h-11 rounded-lg px-3 text-sm font-semibold text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300';
+                button.addEventListener('click', () => { input.focus(); void runSearch(); });
+                panel.append(button);
+            }
+            panel.hidden = false;
+            status.textContent = message;
+        };
 
-    const handleSearch = async (e) => {
-        const query = e.target.value;
-
-        if (!fuse) await initSearch();
-
-        if (query.length < 2) {
-            searchResults.classList.add('hidden');
-            searchResults.innerHTML = '';
-            return;
+        async function runSearch() {
+            const query = input!.value.trim();
+            const version = ++requestVersion;
+            if (query.length < 2) { closeResults(); return; }
+            showMessage('正在搜索…');
+            try {
+                const fuse = await getIndex();
+                if (version !== requestVersion || !root.contains(document.activeElement)) return;
+                const matches = fuse.search(query);
+                const list = document.createElement('ul');
+                list.className = 'divide-y divide-slate-100 dark:divide-slate-700';
+                for (const { item } of matches.slice(0, 6)) {
+                    const url = new URL(item.url, window.location.origin);
+                    if (url.origin !== window.location.origin) continue;
+                    const link = document.createElement('a');
+                    link.href = url.pathname + url.search + url.hash;
+                    link.className = 'block px-4 py-3 hover:bg-slate-50 focus:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:hover:bg-slate-700 dark:focus:bg-slate-700';
+                    const title = document.createElement('span');
+                    title.className = 'block text-sm font-semibold leading-6 text-slate-900 dark:text-slate-100';
+                    title.textContent = item.title;
+                    const description = document.createElement('span');
+                    description.className = 'mt-1 block text-sm leading-5 text-slate-600 dark:text-slate-300';
+                    description.textContent = item.description || '';
+                    link.append(title, description);
+                    const entry = document.createElement('li');
+                    entry.append(link);
+                    list.append(entry);
+                }
+                if (!list.children.length) { showMessage('未找到相关文章，请换个关键词。'); return; }
+                panel!.replaceChildren(list);
+                panel!.hidden = false;
+                status!.textContent = '找到 ' + matches.length + ' 篇文章，显示 ' + list.children.length + ' 篇。';
+            } catch {
+                if (version === requestVersion && root.contains(document.activeElement)) showMessage('搜索暂不可用，请稍后重试。', true);
+            }
         }
 
-        const results = fuse.search(query);
-
-        if (results.length > 0) {
-            searchResults.innerHTML = results.slice(0, 5).map(result => `
-                <a href="${result.item.url}" class="block px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700 last:border-0 transition-colors">
-                    <div class="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">${result.item.title}</div>
-                    <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${result.item.description || ''}</div>
-                </a>
-            `).join('');
-            searchResults.classList.remove('hidden');
-        } else {
-            searchResults.innerHTML = `
-                <div class="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
-                    未找到结果
-                </div>
-            `;
-            searchResults.classList.remove('hidden');
-        }
-    };
-
-    if (searchInput) {
-        searchInput.addEventListener('input', debounce(handleSearch, 300));
-
-        document.addEventListener('click', (e) => {
-            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
-                searchResults.classList.add('hidden');
+        input.addEventListener('compositionstart', () => {
+            composing = true;
+            closeResults();
+        });
+        input.addEventListener('compositionend', () => {
+            composing = false;
+            if (input.value.trim().length >= 2) debounceTimer = setTimeout(() => void runSearch(), 250);
+        });
+        input.addEventListener('input', () => {
+            if (composing) return;
+            closeResults();
+            if (input.value.trim().length >= 2) debounceTimer = setTimeout(() => void runSearch(), 250);
+        });
+        input.addEventListener('focus', () => {
+            if (panel.hidden && input.value.trim().length >= 2) void runSearch();
+        });
+        input.addEventListener('keydown', (event) => {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (panel.hidden) return;
+            const links = resultLinks();
+            if (event.key === 'ArrowDown' && links.length) { event.preventDefault(); links[0].focus(); }
+            if (event.key === 'ArrowUp' && links.length) { event.preventDefault(); links[links.length - 1].focus(); }
+            if (event.key === 'Enter' && links.length) { event.preventDefault(); links[0].click(); }
+        });
+        panel.addEventListener('keydown', (event) => {
+            if (event.isComposing || event.keyCode === 229) return;
+            const links = resultLinks();
+            const current = links.indexOf(document.activeElement as HTMLAnchorElement);
+            if (current < 0) return;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                const next = current + (event.key === 'ArrowDown' ? 1 : -1);
+                if (next < 0 || next >= links.length) input.focus();
+                else links[next].focus();
             }
         });
-
-        searchInput.addEventListener('focus', () => {
-            if (searchInput.value.length >= 2 && searchResults.innerHTML !== '') {
-                searchResults.classList.remove('hidden');
+        root.addEventListener('keydown', (event) => {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.key === 'Escape' && !panel.hidden) {
+                event.preventDefault();
+                event.stopPropagation();
+                input.focus();
+                closeResults();
             }
         });
-    }
+        root.addEventListener('focusout', () => {
+            setTimeout(() => { if (!root.contains(document.activeElement)) closeResults(); }, 0);
+        });
+        document.addEventListener('click', (event) => {
+            if (event.target instanceof Node && !root.contains(event.target)) closeResults();
+        });
+    });
 </script>
+

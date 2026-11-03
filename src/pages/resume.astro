@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedPosts } from '../lib/posts';
 import {
     AtSign,
     BookOpenText,
@@ -19,7 +19,7 @@ import {
     UsersRound,
 } from '@lucide/astro';
 
-const posts = (await getCollection('blog')).sort(
+const posts = (await getPublishedPosts()).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 

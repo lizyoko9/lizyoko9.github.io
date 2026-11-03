@@ -1,5 +1,7 @@
 ---
-import { type CollectionEntry, getCollection } from 'astro:content';
+import { type CollectionEntry } from 'astro:content';
+import { getPublishedPosts, getPostTags, getSeriesPosts, getPostUrl } from '../../lib/posts';
+import 'katex/dist/katex.min.css';
 import Layout from '../../layouts/Layout.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import Note from '../../components/Note.astro';
@@ -7,7 +9,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 
 export async function getStaticPaths() {
-    const posts = await getCollection('blog');
+    const posts = await getPublishedPosts();
     return posts.map((post) => ({
         params: { slug: post.id },
         props: post,
@@ -17,14 +19,13 @@ type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
 const { Content, headings } = await render(post);
-const getPostTags = (entry: Props) => entry.data.tags.length ? entry.data.tags : [entry.id.split('/')[0]];
 const tags = getPostTags(post);
-const allPosts = (await getCollection('blog')).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-const currentIndex = allPosts.findIndex((entry) => entry.id === post.id);
-const newerPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
-const olderPost = currentIndex >= 0 && currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : undefined;
+const allPosts = await getPublishedPosts();
+const seriesPosts = getSeriesPosts(post, allPosts);
+const navigationPosts = seriesPosts.length > 1 ? seriesPosts : allPosts;
+const currentIndex = navigationPosts.findIndex((entry) => entry.id === post.id);
+const newerPost = currentIndex > 0 ? navigationPosts[currentIndex - 1] : undefined;
+const olderPost = currentIndex >= 0 && currentIndex < navigationPosts.length - 1 ? navigationPosts[currentIndex + 1] : undefined;
 const relatedPosts = allPosts
     .filter((entry) => entry.id !== post.id)
     .map((entry) => {
@@ -38,7 +39,7 @@ const relatedPosts = allPosts
     .slice(0, 3);
 ---
 
-<Layout title={post.data.title} description={post.data.description} wide={true}>
+<Layout title={post.data.title} description={post.data.description} wide={true} type="article" publishedDate={post.data.pubDate} modifiedDate={post.data.updatedDate}>
     <!-- 阅读进度条 -->
     <div id="reading-progress" class="reading-progress" style="width: 0%"></div>
 
@@ -60,7 +61,7 @@ const relatedPosts = allPosts
                 <h1 class="text-3xl md:text-4xl lg:text-5xl font-display font-extrabold tracking-tight mb-4 text-slate-900 dark:text-slate-100">
                     {post.data.title}
                 </h1>
-                <div class="flex items-center justify-center gap-4 text-sm">
+                <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
                     <time datetime={post.data.pubDate.toISOString()} class="text-slate-500 dark:text-slate-400 font-mono">
                         {post.data.pubDate.toLocaleDateString('zh-CN', {
                             year: 'numeric',
@@ -69,7 +70,7 @@ const relatedPosts = allPosts
                         })}
                     </time>
                     {post.data.updatedDate && (
-                        <span class="text-slate-400 dark:text-slate-500 text-xs">
+                        <span class="text-slate-600 dark:text-slate-400 text-sm">
                             更新于 {post.data.updatedDate.toLocaleDateString('zh-CN', {
                                 year: 'numeric',
                                 month: 'long',
@@ -81,10 +82,33 @@ const relatedPosts = allPosts
                 <!-- 标签装饰 -->
                 <div class="mt-4 flex flex-wrap justify-center gap-2">
                     {tags.map((tag) => (
-                        <span class="tag text-xs">{tag}</span>
+                        <a class="tag no-underline" href={"/blog/?tag=" + encodeURIComponent(tag)}>{tag}</a>
                     ))}
                 </div>
             </div>
+
+            {headings.some(heading => heading.depth === 2 || heading.depth === 3) && (
+                <details class="not-prose mb-8 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 lg:hidden">
+                    <summary class="cursor-pointer py-2 text-base font-semibold text-slate-800 dark:text-slate-100">本文目录</summary>
+                    <div class="mt-3"><TableOfContents headings={headings} /></div>
+                </details>
+            )}
+
+            {seriesPosts.length > 1 && (
+                <nav class="not-prose mb-8 rounded-xl border border-primary-200 bg-primary-50/60 p-5 dark:border-primary-800 dark:bg-primary-950/30" aria-label="系列文章">
+                    <p class="mb-3 text-base font-semibold text-slate-800 dark:text-slate-100">{post.data.series} · 系列阅读</p>
+                    <ol class="space-y-2 text-base">
+                        {seriesPosts.map(entry => (
+                            <li>
+                                <a href={getPostUrl(entry)} aria-current={entry.id === post.id ? 'page' : undefined}
+                                    class:list={['block rounded px-2 py-1 leading-relaxed hover:underline', entry.id === post.id ? 'font-semibold text-primary-700 dark:text-primary-300' : 'text-slate-700 dark:text-slate-300']}>
+                                    {entry.data.title}
+                                </a>
+                            </li>
+                        ))}
+                    </ol>
+                </nav>
+            )}
 
             <!-- Hero 图片 -->
             {post.data.heroImage && (
@@ -100,7 +124,7 @@ const relatedPosts = allPosts
                 <nav class="grid gap-4 md:grid-cols-2" aria-label="文章导航">
                     {newerPost ? (
                         <a href={`/blog/${newerPost.id}/`} class="group rounded-xl border border-slate-200/70 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-card-hover dark:border-slate-800/70 dark:bg-slate-900 dark:hover:border-primary-600">
-                            <span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">较新一篇</span>
+                            <span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{seriesPosts.length > 1 ? '系列上一篇' : '较新一篇'}</span>
                             <h2 class="mt-2 line-clamp-2 text-base font-bold leading-snug text-slate-950 transition group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400">
                                 {newerPost.data.title}
                             </h2>
@@ -112,13 +136,13 @@ const relatedPosts = allPosts
                         </a>
                     ) : (
                         <div class="rounded-xl border border-dashed border-slate-200/80 p-5 text-sm text-slate-400 dark:border-slate-800 dark:text-slate-500">
-                            已经是最新文章
+                            {seriesPosts.length > 1 ? '这是系列第一篇' : '已经是最新文章'}
                         </div>
                     )}
 
                     {olderPost ? (
                         <a href={`/blog/${olderPost.id}/`} class="group rounded-xl border border-slate-200/70 bg-white p-5 text-right shadow-sm transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-card-hover dark:border-slate-800/70 dark:bg-slate-900 dark:hover:border-primary-600">
-                            <span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">较早一篇</span>
+                            <span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{seriesPosts.length > 1 ? '系列下一篇' : '较早一篇'}</span>
                             <h2 class="mt-2 line-clamp-2 text-base font-bold leading-snug text-slate-950 transition group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400">
                                 {olderPost.data.title}
                             </h2>
@@ -130,7 +154,7 @@ const relatedPosts = allPosts
                         </a>
                     ) : (
                         <div class="rounded-xl border border-dashed border-slate-200/80 p-5 text-right text-sm text-slate-400 dark:border-slate-800 dark:text-slate-500">
-                            已经是最早文章
+                            {seriesPosts.length > 1 ? '这是系列最后一篇' : '已经是最早文章'}
                         </div>
                     )}
                 </nav>
@@ -208,14 +232,19 @@ const relatedPosts = allPosts
         background: rgba(255, 255, 255, 0.06);
         color: rgba(255, 255, 255, 0.45);
         cursor: pointer;
-        opacity: 0;
+        opacity: 1;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
         transition: all 0.2s ease;
         line-height: 1;
         z-index: 2;
     }
-    .code-block-wrapper:hover .copy-btn {
-        opacity: 1;
+    @media (hover: hover) and (pointer: fine) {
+        .copy-btn { opacity: 0; }
+        .code-block-wrapper:hover .copy-btn,
+        .code-block-wrapper:focus-within .copy-btn { opacity: 1; }
     }
+    .copy-btn:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
     .copy-btn:hover {
         background: rgba(255, 255, 255, 0.15);
         color: rgba(255, 255, 255, 0.9);
@@ -253,6 +282,11 @@ const relatedPosts = allPosts
     const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
     const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
+    const copyStatus = document.createElement('p');
+    copyStatus.className = 'sr-only';
+    copyStatus.setAttribute('role', 'status');
+    article?.appendChild(copyStatus);
+
     document.querySelectorAll('article pre').forEach((pre) => {
         const wrapper = document.createElement('div');
         wrapper.className = 'code-block-wrapper';
@@ -275,12 +309,22 @@ const relatedPosts = allPosts
         btn.addEventListener('click', async () => {
             const code = pre.querySelector('code');
             const text = (code || pre).textContent || '';
-            await navigator.clipboard.writeText(text);
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                btn.setAttribute('aria-label', '复制失败，请选中代码后复制');
+                btn.title = '复制失败，请选中代码后复制';
+                copyStatus.textContent = '复制失败，请选中代码后复制。';
+                return;
+            }
+            btn.setAttribute('aria-label', '已复制代码');
+            copyStatus.textContent = '代码已复制。';
             btn.innerHTML = checkIcon;
             btn.style.color = '#4ade80';
             btn.style.borderColor = 'rgba(74, 222, 128, 0.3)';
             setTimeout(() => {
                 btn.innerHTML = copyIcon;
+                btn.setAttribute('aria-label', '复制代码');
                 btn.style.color = '';
                 btn.style.borderColor = '';
             }, 1500);
@@ -288,3 +332,4 @@ const relatedPosts = allPosts
         wrapper.appendChild(btn);
     });
 </script>
+
