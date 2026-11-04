@@ -36,7 +36,7 @@ const signatureProjects = [
 ---
 
 <Layout title="Lizyoko | Resume & Blog" description="Lizyoko 的通信与 AI 技术笔记，记录论文阅读、实验复现与工程实践。" wide>
-    <div class="home">
+    <div class="home editorial">
         <section class="intro" aria-labelledby="intro-heading">
             <div class="intro-copy">
                 <p class="byline">Lizyoko <span aria-hidden="true">/</span> 信息与通信工程 + AI</p>
@@ -136,19 +136,13 @@ const signatureProjects = [
 
 <style>
     .home {
-        --ink: #0f172a;
-        --muted: #526074;
-        --line: #d7dee7;
-        --accent: #1d4ed8;
+        --ink: var(--e-ink);
+        --muted: var(--e-muted);
+        --line: var(--e-line);
+        --accent: var(--e-accent);
         max-width: 68rem;
         margin-inline: auto;
         color: var(--ink);
-    }
-    :global(.dark) .home {
-        --ink: #e2e8f0;
-        --muted: #a5b2c5;
-        --line: #2b394f;
-        --accent: #93c5fd;
     }
     .home a { transition: color 160ms ease; }
     .home a:hover { color: var(--accent); }

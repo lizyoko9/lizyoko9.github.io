@@ -1,40 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getPublishedPosts } from '../lib/posts';
-import {
-    AtSign,
-    BookOpenText,
-    Bot,
-    BriefcaseBusiness,
-    CalendarDays,
-    Code,
-    Cpu,
-    FolderGit2,
-    GraduationCap,
-    Mail,
-    MapPin,
-    Network,
-    RadioTower,
-    Sparkles,
-    UsersRound,
-} from '@lucide/astro';
+import { BookOpenText, Code, Mail, Printer } from '@lucide/astro';
 
 const posts = (await getPublishedPosts()).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+    (a, b) => Number(Boolean(b.data.featured)) - Number(Boolean(a.data.featured))
+        || b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+        || a.id.localeCompare(b.id)
 );
-
 const selectedWriting = posts.slice(0, 5);
 
-const profileFacts = [
-    { label: '当前', value: '北京邮电大学 信息与通信工程 硕士' },
-    { label: '经历', value: '5G RAN L2 MAC / O-RAN rAPP 开发' },
-    { label: '方向', value: '通信系统、AI 应用、Agentic Workflow' },
+const contactLinks = [
+    { label: 'GitHub', text: 'github.com/lizyoko9', href: 'https://github.com/lizyoko9' },
+    { label: 'Email', text: 'lizyoko@bupt.edu.cn', href: 'mailto:lizyoko@bupt.edu.cn' },
+    { label: 'Blog', text: '博客文章', href: '/blog/' },
 ];
 
-const contactLinks = [
-    { label: 'GitHub', href: 'https://github.com/lizyoko9' },
-    { label: 'Email', href: 'mailto:lizyoko@bupt.edu.cn' },
-    { label: 'Blog', href: '/blog' },
+const sections = [
+    { id: 'education', title: '教育经历' },
+    { id: 'experience', title: '工作经历' },
+    { id: 'projects', title: '项目经历' },
+    { id: 'skills', title: '技术栈' },
+    { id: 'organizations', title: '组织经历' },
+    { id: 'writing', title: '文章选读' },
 ];
 
 const skillGroups = [
@@ -129,266 +117,393 @@ const organizations = [
 ];
 ---
 
-<Layout title="Lizyoko 简历 | Lizlog" description="Lizyoko 的个人简历、项目经历、技术方向与代表文章。" wide>
-    <section class="relative overflow-hidden py-10 md:py-14">
-        <div class="absolute inset-0 bg-grid-pattern opacity-70"></div>
-        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary-500 via-sky-400 to-cyan-400"></div>
-
-        <div class="relative grid gap-8 lg:grid-cols-[1fr_360px] lg:items-end">
-            <div>
-                <p class="font-mono text-xs font-semibold uppercase tracking-[0.24em] text-primary-600 dark:text-primary-400">resume / lizyoko</p>
-                <h1 class="mt-4 text-4xl font-display font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-5xl">
-                    Lizyoko
-                </h1>
-                <p class="mt-4 max-w-3xl text-base leading-8 text-slate-600 dark:text-slate-300 sm:text-lg">
-                    信息与通信工程+AI方向，曾参与 5G RAN L2 MAC 协议栈与 O-RAN rAPP 开发。当前关注垂直领域 RAG、多 Agent 协作平台，以及 AI 系统相关的工程实践与技术写作。
-                </p>
-
-                <div class="mt-7 flex flex-wrap gap-3">
+<Layout title="Lizyoko 简历 | Lizlog" description="Lizyoko 的教育、工作与项目经历、技术方向及文章选读。" wide>
+    <div id="resume-document" class="editorial editorial-shell cv">
+        <header class="cv-header">
+            <p class="editorial-kicker">CURRICULUM VITAE</p>
+            <h1 class="editorial-title">Lizyoko</h1>
+            <p class="editorial-lead cv-introduction">
+                信息与通信工程+AI方向，曾参与 5G RAN L2 MAC 协议栈与 O-RAN rAPP 开发。当前关注垂直领域 RAG、多 Agent 协作平台，以及 AI 系统相关的工程实践与技术写作。
+            </p>
+            <div class="cv-header-bottom">
+                <ul class="cv-contacts" aria-label="联系方式">
                     {contactLinks.map((link) => (
-                        <a href={link.href} target={link.href.startsWith('http') ? '_blank' : undefined} rel={link.href.startsWith('http') ? 'noreferrer' : undefined} class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-primary-300 hover:text-primary-600 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300">
-                            {link.label === 'GitHub' && <Code size={16} strokeWidth={2.2} aria-hidden="true" />}
-                            {link.label === 'Email' && <Mail size={16} strokeWidth={2.2} aria-hidden="true" />}
-                            {link.label === 'Blog' && <BookOpenText size={16} strokeWidth={2.2} aria-hidden="true" />}
-                            {link.label}
-                        </a>
-                    ))}
-                </div>
-            </div>
-
-            <aside class="rounded-3xl border border-slate-200/80 bg-slate-950 p-5 text-white shadow-xl shadow-primary-950/10 dark:border-slate-700">
-                <p class="font-mono text-xs uppercase tracking-[0.22em] text-primary-300">quick facts</p>
-                <div class="mt-4 space-y-3">
-                    {profileFacts.map((fact) => (
-                        <div class="border-t border-white/10 pt-3 first:border-t-0 first:pt-0">
-                            <div class="flex items-center gap-2 text-xs text-slate-400">
-                                {fact.label === '当前' && <GraduationCap size={14} strokeWidth={2.1} aria-hidden="true" />}
-                                {fact.label === '经历' && <BriefcaseBusiness size={14} strokeWidth={2.1} aria-hidden="true" />}
-                                {fact.label === '方向' && <Sparkles size={14} strokeWidth={2.1} aria-hidden="true" />}
-                                <span>{fact.label}</span>
-                            </div>
-                            <div class="mt-1 text-sm font-semibold leading-6 text-white">{fact.value}</div>
-                        </div>
-                    ))}
-                </div>
-            </aside>
-        </div>
-    </section>
-
-    <section class="mt-12 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div>
-            <div class="mb-6 flex items-center gap-3">
-                <div>
-                    <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary-600 dark:text-primary-400">education</p>
-                    <h2 class="mt-2 text-2xl font-display font-bold text-slate-950 dark:text-white">教育经历</h2>
-                </div>
-            </div>
-
-            <div class="space-y-4">
-                {education.map((item) => (
-                    <article class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm dark:border-slate-800/70 dark:bg-slate-900">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="flex gap-3">
-                                <div>
-                                    <h3 class="text-lg font-display font-bold text-slate-950 dark:text-white">{item.school}</h3>
-                                    <p class="mt-1 text-sm font-semibold text-primary-600 dark:text-primary-400">{item.major}</p>
-                                </div>
-                            </div>
-                            <div class="font-mono text-xs text-slate-500 dark:text-slate-400 sm:text-right">
-                                <div class="inline-flex items-center gap-1.5 sm:justify-end">
-                                    <CalendarDays size={13} strokeWidth={2.1} aria-hidden="true" />
-                                    <span>{item.period}</span>
-                                </div>
-                                <div class="mt-1 inline-flex items-center gap-1.5 sm:justify-end">
-                                    <MapPin size={13} strokeWidth={2.1} aria-hidden="true" />
-                                    <span>{item.location}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                ))}
-            </div>
-        </div>
-
-        <div>
-            <div class="mb-6 flex items-center gap-3">
-                <div>
-                    <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary-600 dark:text-primary-400">skills</p>
-                    <h2 class="mt-2 text-2xl font-display font-bold text-slate-950 dark:text-white">技术栈</h2>
-                </div>
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                {skillGroups.map((group) => (
-                    <article class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm dark:border-slate-800/70 dark:bg-slate-900">
-                        <h3 class="flex items-center gap-2 text-base font-display font-bold text-slate-950 dark:text-white">
-                            {group.title === 'Programming' && <Code size={17} strokeWidth={2.1} class="text-primary-600 dark:text-primary-300" aria-hidden="true" />}
-                            {group.title === 'Backend & Data' && <Network size={17} strokeWidth={2.1} class="text-primary-600 dark:text-primary-300" aria-hidden="true" />}
-                            {group.title === 'AI & Agent' && <Bot size={17} strokeWidth={2.1} class="text-primary-600 dark:text-primary-300" aria-hidden="true" />}
-                            {group.title === 'Communication & Systems' && <RadioTower size={17} strokeWidth={2.1} class="text-primary-600 dark:text-primary-300" aria-hidden="true" />}
-                            {group.title === 'Writing & Web' && <BookOpenText size={17} strokeWidth={2.1} class="text-primary-600 dark:text-primary-300" aria-hidden="true" />}
-                            <span>{group.title}</span>
-                        </h3>
-                        <div class="mt-4 flex flex-wrap gap-2">
-                            {group.skills.map((skill) => (
-                                <span class="tag">{skill}</span>
-                            ))}
-                        </div>
-                    </article>
-                ))}
-            </div>
-        </div>
-    </section>
-
-    <section id="experience" class="mt-14">
-        <div class="mb-6 flex items-center gap-3">
-            <div>
-                <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary-600 dark:text-primary-400">experience</p>
-                <h2 class="mt-2 text-2xl font-display font-bold text-slate-950 dark:text-white">工作经历</h2>
-            </div>
-        </div>
-
-        <div class="space-y-5">
-            {workExperience.map((item) => (
-                <article class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm dark:border-slate-800/70 dark:bg-slate-900">
-                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <div class="flex gap-3">
-                            <div>
-                                <h3 class="text-xl font-display font-bold text-slate-950 dark:text-white">{item.role}</h3>
-                                <p class="mt-1 text-sm font-semibold text-primary-600 dark:text-primary-400">{item.company}</p>
-                            </div>
-                        </div>
-                        <p class="inline-flex items-center gap-1.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-                            <CalendarDays size={13} strokeWidth={2.1} aria-hidden="true" />
-                            <span>{item.period}</span>
-                        </p>
-                    </div>
-                    <ul class="mt-5 space-y-3 text-sm leading-7 text-slate-600 dark:text-slate-400">
-                        {item.points.map((point) => (
-                            <li class="flex gap-3">
-                                <span class="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500"></span>
-                                <span>{point}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </article>
-            ))}
-        </div>
-    </section>
-
-    <section id="projects" class="mt-14">
-        <div class="mb-6 flex items-center gap-3">
-            <div>
-                <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary-600 dark:text-primary-400">projects</p>
-                <h2 class="mt-2 text-2xl font-display font-bold text-slate-950 dark:text-white">项目经历</h2>
-            </div>
-        </div>
-
-        <div class="grid gap-5 lg:grid-cols-2">
-            {projects.map((project) => (
-                <article class="group rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary-300 hover:shadow-card-hover dark:border-slate-800/70 dark:bg-slate-900 dark:hover:border-primary-600">
-                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                            <p class="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
-                                <FolderGit2 size={14} strokeWidth={2.1} aria-hidden="true" />
-                                <span>{project.meta}</span>
-                            </p>
-                            <h3 class="mt-3 text-xl font-display font-bold text-slate-950 dark:text-white">
-                                {project.href ? (
-                                    <a href={project.href} target="_blank" rel="noreferrer" class="transition hover:text-primary-600 dark:hover:text-primary-400">
-                                        {project.title}
-                                    </a>
-                                ) : (
-                                    project.title
-                                )}
-                            </h3>
-                            <p class="mt-1 text-sm font-semibold text-primary-600 dark:text-primary-400">{project.role}</p>
-                        </div>
-                        <p class="inline-flex items-center gap-1.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-                            <CalendarDays size={13} strokeWidth={2.1} aria-hidden="true" />
-                            <span>{project.period}</span>
-                        </p>
-                    </div>
-
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        {project.stack.map((skill) => (
-                            <span class="tag">{skill}</span>
-                        ))}
-                    </div>
-
-                    <ul class="mt-5 space-y-3 text-sm leading-7 text-slate-600 dark:text-slate-400">
-                        {project.points.map((point) => (
-                            <li class="flex gap-3">
-                                <span class="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-400"></span>
-                                <span>{point}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </article>
-            ))}
-        </div>
-    </section>
-
-    <section class="mt-14 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div>
-            <div class="mb-6 flex items-center gap-3">
-                <div>
-                    <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary-600 dark:text-primary-400">campus</p>
-                    <h2 class="mt-2 text-2xl font-display font-bold text-slate-950 dark:text-white">组织经历</h2>
-                </div>
-            </div>
-
-            <div class="space-y-4">
-                {organizations.map((org) => (
-                    <article class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm dark:border-slate-800/70 dark:bg-slate-900">
-                        <h3 class="text-lg font-display font-bold text-slate-950 dark:text-white">{org.name}</h3>
-                        <p class="mt-1 text-sm font-semibold text-primary-600 dark:text-primary-400">{org.role}</p>
-                        <ul class="mt-4 space-y-2 text-sm leading-7 text-slate-600 dark:text-slate-400">
-                            {org.points.map((point) => (
-                                <li>{point}</li>
-                            ))}
-                        </ul>
-                    </article>
-                ))}
-            </div>
-        </div>
-
-        <div>
-            <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div class="flex items-center gap-3">
-                    <div>
-                        <p class="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary-600 dark:text-primary-400">writing samples</p>
-                        <h2 class="mt-2 text-2xl font-display font-bold text-slate-950 dark:text-white">代表文章</h2>
-                    </div>
-                </div>
-                <a href="/blog" class="link-underline text-sm font-semibold text-primary-600 dark:text-primary-400">全部文章</a>
-            </div>
-
-            <div class="space-y-4">
-                {selectedWriting.map((post) => (
-                    <article class="group rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-primary-300 hover:shadow-card-hover dark:border-slate-800/70 dark:bg-slate-900 dark:hover:border-primary-600">
-                        <div class="flex flex-wrap items-center gap-3">
-                            {(post.data.tags.length ? post.data.tags : [post.id.split('/')[0]]).slice(0, 2).map((tag) => (
-                                <span class="font-mono text-xs text-primary-600 dark:text-primary-400 rounded-full bg-primary-50 px-2.5 py-1 dark:bg-slate-800">
-                                    {tag}
-                                </span>
-                            ))}
-                            <time class="text-xs text-slate-500 dark:text-slate-400">
-                                {post.data.pubDate.toLocaleDateString('zh-CN', {
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric',
-                                })}
-                            </time>
-                        </div>
-                        <h3 class="mt-3 text-base font-bold leading-snug">
-                            <a href={`/blog/${post.id}/`} class="text-slate-950 transition hover:text-primary-600 dark:text-white dark:hover:text-primary-400">
-                                {post.data.title}
+                        <li>
+                            <a href={link.href} class="editorial-link" aria-label={link.label + '：' + link.text}
+                                target={link.href.startsWith('http') ? '_blank' : undefined}
+                                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                                {link.label === 'GitHub' && <Code size={16} aria-hidden="true" />}
+                                {link.label === 'Email' && <Mail size={16} aria-hidden="true" />}
+                                {link.label === 'Blog' && <BookOpenText size={16} aria-hidden="true" />}
+                                <span>{link.text}</span>
                             </a>
-                        </h3>
-                    </article>
-                ))}
+                        </li>
+                    ))}
+                </ul>
+                <button type="button" class="cv-print-button" data-cv-print>
+                    <Printer size={16} aria-hidden="true" />
+                    <span data-cv-print-label>打印 / 保存 PDF</span>
+                </button>
+            </div>
+            <p class="cv-print-status" data-cv-print-status role="status"></p>
+        </header>
+
+        <div class="cv-layout">
+            <nav class="cv-nav" aria-label="简历章节">
+                <p class="editorial-kicker">目录</p>
+                <ol>
+                    {sections.map((section) => (
+                        <li><a href={'#' + section.id}>{section.title}</a></li>
+                    ))}
+                </ol>
+            </nav>
+
+            <div class="cv-content">
+                <section id="education" class="cv-section" aria-labelledby="education-title">
+                    <h2 id="education-title" class="editorial-section-title">教育经历</h2>
+                    {education.map((item) => (
+                        <article class="cv-entry cv-education">
+                            <div class="cv-entry-header">
+                                <div>
+                                    <h3>{item.school}</h3>
+                                    <p class="cv-subtitle">{item.major} · {item.location}</p>
+                                </div>
+                                <p class="cv-period">{item.period}</p>
+                            </div>
+                        </article>
+                    ))}
+                </section>
+
+                <section id="experience" class="cv-section" aria-labelledby="experience-title">
+                    <h2 id="experience-title" class="editorial-section-title">工作经历</h2>
+                    {workExperience.map((item) => (
+                        <article class="cv-entry">
+                            <div class="cv-entry-header">
+                                <div>
+                                    <h3>{item.role}</h3>
+                                    <p class="cv-subtitle">{item.company}</p>
+                                </div>
+                                <p class="cv-period">{item.period}</p>
+                            </div>
+                            <ul class="cv-points">
+                                {item.points.map((point) => <li>{point}</li>)}
+                            </ul>
+                        </article>
+                    ))}
+                </section>
+
+                <section id="projects" class="cv-section" aria-labelledby="projects-title">
+                    <h2 id="projects-title" class="editorial-section-title">项目经历</h2>
+                    {projects.map((project) => (
+                        <article class="cv-entry">
+                            <div class="cv-entry-header">
+                                <div>
+                                    <h3>
+                                        {project.href
+                                            ? <a href={project.href} target="_blank" rel="noopener noreferrer">{project.title}</a>
+                                            : project.title}
+                                    </h3>
+                                    <p class="cv-subtitle">{project.role} · {project.meta}</p>
+                                </div>
+                                <p class="cv-period">{project.period}</p>
+                            </div>
+                            <p class="cv-project-summary">{project.points[0]}</p>
+                            <details class="cv-project-details" data-cv-details open>
+                                <summary>技术与实现</summary>
+                                <div class="cv-details-content">
+                                    <p class="cv-stack"><span>技术栈：</span>{project.stack.join(' · ')}</p>
+                                    {project.points.length > 1 && (
+                                        <ul class="cv-points">
+                                            {project.points.slice(1).map((point) => <li>{point}</li>)}
+                                        </ul>
+                                    )}
+                                </div>
+                            </details>
+                        </article>
+                    ))}
+                </section>
+
+                <section id="skills" class="cv-section" aria-labelledby="skills-title">
+                    <h2 id="skills-title" class="editorial-section-title">技术栈</h2>
+                    <dl class="cv-skills">
+                        {skillGroups.map((group) => (
+                            <div class="cv-skill-row">
+                                <dt>{group.title}</dt>
+                                <dd>{group.skills.join(' · ')}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+
+                <section id="organizations" class="cv-section" aria-labelledby="organizations-title">
+                    <h2 id="organizations-title" class="editorial-section-title">组织经历</h2>
+                    {organizations.map((org) => (
+                        <article class="cv-entry">
+                            <h3>{org.name}</h3>
+                            <p class="cv-subtitle">{org.role}</p>
+                            <ul class="cv-points">
+                                {org.points.map((point) => <li>{point}</li>)}
+                            </ul>
+                        </article>
+                    ))}
+                </section>
+
+                <section id="writing" class="cv-section" aria-labelledby="writing-title">
+                    <div class="cv-section-header">
+                        <h2 id="writing-title" class="editorial-section-title">文章选读</h2>
+                        <a href="/blog/" class="editorial-link cv-all-writing">全部文章</a>
+                    </div>
+                    <ol class="cv-writing">
+                        {selectedWriting.map((post) => (
+                            <li>
+                                <div class="cv-writing-meta">
+                                    <time datetime={post.data.pubDate.toISOString()}>
+                                        {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                    </time>
+                                    {post.data.featured && <span class="cv-featured">精选</span>}
+                                    <span>{(post.data.tags.length ? post.data.tags : [post.id.split('/')[0]]).slice(0, 2).join(' / ')}</span>
+                                </div>
+                                <h3><a href={'/blog/' + post.id + '/'}>{post.data.title}</a></h3>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
             </div>
         </div>
-    </section>
+    </div>
 </Layout>
+
+<script>
+    const resume = document.getElementById('resume-document');
+    const printButton = resume?.querySelector<HTMLButtonElement>('[data-cv-print]');
+    const printLabel = resume?.querySelector<HTMLElement>('[data-cv-print-label]');
+    const printStatus = resume?.querySelector<HTMLElement>('[data-cv-print-status]');
+    let detailState: Map<HTMLDetailsElement, boolean> | null = null;
+
+    const preparePrint = () => {
+        if (!resume) return;
+        const details = Array.from(resume.querySelectorAll<HTMLDetailsElement>('[data-cv-details]'));
+        // The button and beforeprint both call this; keep the original snapshot.
+        if (detailState === null) detailState = new Map(details.map((item) => [item, item.open]));
+        details.forEach((item) => { item.open = true; });
+    };
+
+    const restoreAfterPrint = () => {
+        detailState?.forEach((wasOpen, item) => { if (item.isConnected) item.open = wasOpen; });
+        detailState = null;
+    };
+
+    window.addEventListener('beforeprint', preparePrint);
+    window.addEventListener('afterprint', restoreAfterPrint);
+    const printMedia = window.matchMedia('print');
+    printMedia.addEventListener('change', (event) => {
+        if (event.matches) preparePrint();
+        else restoreAfterPrint();
+    });
+
+    printButton?.addEventListener('click', async () => {
+        printButton.disabled = true;
+        printButton.setAttribute('aria-busy', 'true');
+        if (printLabel) printLabel.textContent = '正在准备…';
+        if (printStatus) printStatus.textContent = '';
+        preparePrint();
+        try {
+            await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+            await Promise.race([
+                document.fonts.ready,
+                new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
+            ]);
+            window.print();
+        } catch {
+            restoreAfterPrint();
+            if (printStatus) printStatus.textContent = '无法打开打印窗口，请使用浏览器的打印功能。';
+        } finally {
+            // Some browsers return from print() before the dialog closes.
+            // Restore disclosure states only in afterprint / media change.
+            printButton.disabled = false;
+            printButton.removeAttribute('aria-busy');
+            if (printLabel) printLabel.textContent = '打印 / 保存 PDF';
+        }
+    });
+</script>
+
+<style>
+    .cv {
+        color: var(--e-ink);
+        font-size: 1rem;
+        line-height: 1.85;
+        overflow-wrap: anywhere;
+    }
+
+    .cv-header {
+        padding-block: 1.8rem 2rem;
+        border-bottom: 1px solid var(--e-line);
+    }
+
+    .cv-header h1 { margin-block: 0.6rem 1rem; }
+    .cv-introduction { max-width: 46rem; }
+    .cv-header-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 2rem; margin-top: 1.2rem; }
+    .cv-contacts { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; list-style: none; margin: 0; padding: 0; }
+    .cv-contacts a { color: var(--e-ink); font-weight: 500; }
+    .cv-contacts a:hover { color: var(--e-accent); }
+    .cv-contacts :global(svg) { flex: none; color: var(--e-muted); }
+
+    .cv-print-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0.4rem 0.8rem;
+        border: 1px solid var(--e-line);
+        border-radius: 0.25rem;
+        color: var(--e-muted);
+        background: transparent;
+        font: inherit;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .cv-print-button:hover { border-color: var(--e-muted); color: var(--e-ink); }
+    .cv-print-button:disabled { cursor: wait; opacity: 0.7; }
+    .cv-print-status:empty { display: none; }
+    .cv-print-status { margin-top: 0.5rem; color: var(--e-muted); font-size: 0.875rem; }
+
+    .cv-nav { margin-block: 1.4rem 0.8rem; }
+    .cv-nav ol { display: flex; flex-wrap: wrap; gap: 0 1.4rem; list-style: none; padding: 0; margin-top: 0.5rem; }
+    .cv-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.875rem; color: var(--e-muted); }
+    .cv-nav a:hover { color: var(--e-accent); }
+    .cv a:focus-visible, .cv button:focus-visible, .cv summary:focus-visible {
+        outline: 2px solid var(--e-accent);
+        outline-offset: 4px;
+        border-radius: 0.15rem;
+    }
+
+    .cv-content { min-width: 0; }
+    .cv-section { padding-block: 2rem; border-bottom: 1px solid var(--e-line); scroll-margin-top: 6rem; }
+    .cv-section:last-child { border-bottom: 0; }
+    .cv-section h2 { margin: 0 0 1.4rem; }
+    .cv-section-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1.4rem; }
+    .cv-section-header h2 { margin-bottom: 0; }
+    .cv-entry + .cv-entry { margin-top: 1.9rem; }
+    .cv-entry-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+    .cv-entry-header > div { flex: 1 1 22rem; }
+    .cv h3 { color: var(--e-ink); font-size: 1.0625rem; font-weight: 700; line-height: 1.65; }
+    .cv h3 a { text-decoration: underline; text-decoration-color: var(--e-line); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+    .cv h3 a:hover { color: var(--e-accent); text-decoration-color: currentColor; }
+    .cv-subtitle { margin-top: 0.25rem; color: var(--e-muted); }
+    .cv-period { flex: 0 0 auto; white-space: nowrap; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--e-muted); }
+    .cv-points { list-style: disc; margin: 0.8rem 0 0; padding-left: 1.25rem; }
+    .cv-points li + li { margin-top: 0.45rem; }
+    .cv-points li::marker { color: var(--e-muted); }
+    .cv-project-summary { margin-top: 0.8rem; }
+    .cv-project-details { margin-top: 0.35rem; }
+    .cv-project-details summary { width: fit-content; min-height: 2.75rem; padding-block: 0.45rem; color: var(--e-accent); font-size: 0.875rem; cursor: pointer; }
+    .cv-stack { margin-top: 0.2rem; color: var(--e-muted); font-size: 0.9375rem; }
+    .cv-stack > span { font-weight: 600; }
+    .cv-skills { margin: 0; }
+    .cv-skill-row { padding-block: 0.65rem; }
+    .cv-skill-row + .cv-skill-row { border-top: 1px solid var(--e-line); }
+    .cv-skill-row dt { margin-bottom: 0.25rem; font-size: 0.9375rem; font-weight: 600; }
+    .cv-skill-row dd { color: var(--e-muted); margin: 0; }
+    .cv-writing { list-style: none; margin: 0; padding: 0; }
+    .cv-writing li + li { margin-top: 1.5rem; }
+    .cv-writing-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; color: var(--e-muted); font-size: 0.875rem; }
+    .cv-writing h3 { margin-top: 0.35rem; }
+    .cv-featured { color: var(--e-accent); }
+
+    @media (min-width: 960px) {
+        .cv-header { padding-block: 2.4rem; }
+        .cv-layout { display: flex; align-items: flex-start; gap: 3rem; }
+        .cv-nav { position: sticky; top: 6rem; flex: 0 0 9rem; margin-block: 2rem; }
+        .cv-nav ol { display: block; margin-top: 0.8rem; }
+        .cv-content { flex: 1 1 auto; }
+        .cv-skill-row { display: flex; gap: 1.5rem; align-items: baseline; }
+        .cv-skill-row dt { flex: 0 0 10rem; margin: 0; }
+        .cv-skill-row dd { flex: 1; }
+    }
+
+    @page resume {
+        size: A4;
+        margin: 16mm;
+    }
+
+    @media print {
+        :global(body:has(#resume-document)) {
+            display: block !important;
+            min-height: 0 !important;
+            height: auto !important;
+            margin: 0 !important;
+            background: #fff !important;
+            color: #000 !important;
+        }
+
+        :global(body:has(#resume-document) #site-header),
+        :global(body:has(#resume-document) > footer),
+        :global(body:has(#resume-document) > .skip-link),
+        :global(body:has(#resume-document) #back-to-top) {
+            display: none !important;
+        }
+
+        :global(body:has(#resume-document) #main-content) {
+            display: block !important;
+            width: auto !important;
+            max-width: none !important;
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: visible !important;
+        }
+
+        #resume-document {
+            page: resume;
+            --e-ink: #111;
+            --e-muted: #333;
+            --e-line: #aaa;
+            --e-accent: #111;
+            --e-surface: #fff;
+            max-width: none;
+            width: auto;
+            font-size: 10.5pt;
+            line-height: 1.5;
+        }
+
+        .cv-nav, .cv-print-button, .cv-print-status, .cv-all-writing { display: none !important; }
+        .cv-layout, .cv-content { display: block; width: auto; overflow: visible; }
+        .cv-header { padding: 0 0 4mm; }
+        .cv-header h1 { font-size: 24pt; margin: 1mm 0 3mm; }
+        .cv-introduction { max-width: none; font-size: 10.5pt; line-height: 1.5; }
+        .cv-header .editorial-kicker { font-size: 8.5pt; }
+        .cv-header-bottom { margin-top: 2mm; gap: 0; }
+        .cv-contacts { gap: 2mm 5mm; }
+        .cv-contacts a { min-height: 0; font-size: 9pt; }
+        .cv-contacts :global(svg) { display: none; }
+        .cv-section { padding: 3.5mm 0; scroll-margin-top: 0; }
+        .cv-section h2 { font-size: 13pt; margin-bottom: 2.5mm; break-after: avoid; }
+        .cv-section-header { margin-bottom: 2.5mm; }
+        .cv-section-header h2 { margin-bottom: 0; }
+        .cv-entry { break-inside: avoid; page-break-inside: avoid; }
+        .cv-entry + .cv-entry { margin-top: 3mm; }
+        .cv-entry-header { gap: 1mm 3mm; break-inside: avoid; break-after: avoid; }
+        .cv h3 { font-size: 11pt; break-after: avoid; }
+        .cv h3 a { text-decoration: none; }
+        .cv-subtitle { margin-top: 0; }
+        .cv-period, .cv-writing-meta { font-size: 9pt; }
+        .cv-points { margin-top: 2mm; }
+        .cv-points li + li { margin-top: 1mm; }
+        .cv-project-summary { margin-top: 2mm; }
+        .cv-project-details { margin-top: 1mm; }
+        .cv-project-details summary { display: none; }
+        .cv-project-details::details-content { display: block; content-visibility: visible; }
+        .cv-project-details > .cv-details-content { display: block !important; }
+        .cv-stack { font-size: 9.5pt; }
+        .cv-skill-row { display: flex; gap: 4mm; align-items: baseline; padding-block: 1.5mm; break-inside: avoid; }
+        .cv-skill-row dt { flex: 0 0 45mm; font-size: 10pt; margin: 0; }
+        .cv-skill-row dd { flex: 1 1 0; min-width: 0; }
+        .cv-writing li { break-inside: avoid; page-break-inside: avoid; }
+        .cv-writing li + li { margin-top: 2.5mm; }
+        .cv-education { break-inside: avoid; }
+        .cv p, .cv li { orphans: 3; widows: 3; }
+    }
+</style>

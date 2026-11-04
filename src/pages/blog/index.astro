@@ -6,68 +6,67 @@ const posts = await getPublishedPosts();
 const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a.localeCompare(b));
 ---
 
-<Layout title="文章 | Lizlog" description="按 Agent、AI Systems、通信与开发实践浏览 Lizyoko 的技术文章与系列学习笔记。">
-    <section data-archive>
-        <div class="mb-8">
-            <h1 class="text-3xl md:text-4xl font-display font-extrabold tracking-tight text-slate-900 dark:text-slate-100">所有文章</h1>
-            <p class="mt-3 text-slate-600 dark:text-slate-300">按主题阅读，也可以通过标签寻找具体技术。</p>
-        </div>
-
-        <nav class="mb-5" aria-label="按主题浏览文章">
-            <p class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">主题</p>
-            <div class="flex flex-wrap gap-2">
-                <a href="/blog/" class="tag tag-filter archive-filter is-active" data-filter="topic" data-value="" aria-current="true">全部主题</a>
-                {TOPICS.map((topic) => (
-                    <a href={`/blog/?topic=${topic.slug}`} class="tag tag-filter archive-filter" data-filter="topic" data-value={topic.slug}>
-                        {topic.title}
-                        <span class="ml-1.5" aria-label={`${posts.filter((post) => getPostTopic(post).slug === topic.slug).length} 篇文章`}>
-                            {posts.filter((post) => getPostTopic(post).slug === topic.slug).length}
-                        </span>
-                    </a>
-                ))}
+<Layout title="文章 | Lizlog" description="按 Agent、AI Systems、通信与开发实践浏览 Lizyoko 的技术文章与系列学习笔记。" wide>
+    <section class="editorial editorial-shell archive-page" data-archive>
+        <header class="archive-header">
+            <div>
+                <p class="editorial-kicker">技术笔记 / 文章归档</p>
+                <h1 class="editorial-title">文章</h1>
+                <p class="editorial-lead">通信、AI 与工程实践的学习记录。按主题阅读，也可以从具体技术出发。</p>
             </div>
+            <p class="archive-count" role="status" aria-live="polite" aria-atomic="true" data-filter-count>共 {posts.length} 篇文章</p>
+        </header>
+
+        <nav class="archive-topics" aria-label="按主题浏览文章">
+            <a href="/blog/" class="archive-filter archive-topic is-active" data-filter="topic" data-value="" aria-current="true">
+                全部<span class="archive-topic-count">{posts.length}<span class="sr-only"> 篇文章</span></span>
+            </a>
+            {TOPICS.map((topic) => (
+                <a href={`/blog/?topic=${topic.slug}`} class="archive-filter archive-topic" data-filter="topic" data-value={topic.slug}>
+                    {topic.title}
+                    <span class="archive-topic-count">
+                        {posts.filter((post) => getPostTopic(post).slug === topic.slug).length}<span class="sr-only"> 篇文章</span>
+                    </span>
+                </a>
+            ))}
         </nav>
 
-        <details class="mb-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900" data-tag-details>
-            <summary class="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">按技术标签细分</summary>
-            <nav class="mt-3 flex flex-wrap gap-2" aria-label="按技术标签筛选">
-                <a href="/blog/" class="tag tag-filter archive-filter is-active" data-filter="tag" data-value="" aria-current="true">全部标签</a>
+        <details class="archive-tags" data-tag-details>
+            <summary>按技术标签细分</summary>
+            <nav class="archive-tag-list" aria-label="按技术标签筛选">
+                <a href="/blog/" class="archive-filter archive-tag is-active" data-filter="tag" data-value="" aria-current="true">全部标签</a>
                 {allTags.map((tag) => (
-                    <a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="tag tag-filter archive-filter" data-filter="tag" data-value={tag}>{tag}</a>
+                    <a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="archive-filter archive-tag" data-filter="tag" data-value={tag}>{tag}</a>
                 ))}
             </nav>
         </details>
 
-        <p class="mb-5 text-sm text-slate-600 dark:text-slate-300" role="status" aria-live="polite" aria-atomic="true" data-filter-count>共 {posts.length} 篇文章</p>
-        <p class="mb-5 rounded-xl bg-slate-100 p-5 text-slate-700 dark:bg-slate-900 dark:text-slate-200" data-empty-state hidden>
+        <p class="archive-empty" data-empty-state hidden>
             这个主题和标签组合下还没有文章。
-            <a href="/blog/" class="ml-1 underline text-primary-700 dark:text-primary-300" data-filter="reset" data-value="">查看全部文章</a>
+            <a href="/blog/" class="editorial-link" data-filter="reset" data-value="">查看全部文章 <span aria-hidden="true">→</span></a>
         </p>
 
-        <div class="grid gap-6" data-post-list>
+        <div class="archive-list" data-post-list>
             {posts.map((post) => {
                 const tags = getPostTags(post);
                 const topic = getPostTopic(post);
                 return (
-                    <article data-post-card data-topic={topic.slug} data-tags={JSON.stringify(tags)} class="group relative rounded-xl border border-slate-200 bg-white shadow-sm card-hover dark:border-slate-800 dark:bg-slate-900">
-                        <div class="p-5 sm:p-6 md:p-8">
-                            <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600 dark:text-slate-300">
-                                <time datetime={post.data.pubDate.toISOString()} class="whitespace-nowrap">
-                                    {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
-                                </time>
-                                <a href={`/blog/?topic=${topic.slug}`} class="text-primary-700 underline-offset-4 hover:underline dark:text-primary-300" data-filter="topic" data-value={topic.slug}>{topic.title}</a>
-                                {post.data.series && <span>{post.data.series} · {post.data.seriesOrder}</span>}
-                            </div>
-                            <h2 class="mb-3 text-xl font-bold leading-snug md:text-2xl">
-                                <a href={getPostUrl(post)} class="text-slate-900 transition-colors hover:text-primary-600 dark:text-slate-100 dark:hover:text-primary-400">{post.data.title}</a>
-                            </h2>
-                            <p class="leading-7 text-slate-600 dark:text-slate-300">{post.data.description}</p>
-                            <div class="mt-4 flex flex-wrap gap-2">
+                    <article data-post-card data-topic={topic.slug} data-tags={JSON.stringify(tags)} class="archive-entry">
+                        <time datetime={post.data.pubDate.toISOString()} class="archive-date">
+                            {post.data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}
+                        </time>
+                        <div class="archive-entry-body">
+                            <h2><a href={getPostUrl(post)}>{post.data.title}</a></h2>
+                            <p class="archive-description">{post.data.description}</p>
+                            <div class="archive-meta">
+                                <a href={`/blog/?topic=${topic.slug}`} class="archive-entry-topic" data-filter="topic" data-value={topic.slug}>{topic.title}</a>
+                                {post.data.series && <span class="archive-series">{post.data.series} · {post.data.seriesOrder}</span>}
+                                <span class="archive-meta-separator" aria-hidden="true">/</span>
                                 {tags.map((tag) => (
-                                    <a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="inline-flex min-h-9 items-center rounded-full bg-primary-50 px-3 py-1 text-sm text-primary-700 hover:underline dark:bg-slate-800 dark:text-primary-300" data-filter="tag" data-value={tag}>{tag}</a>
+                                    <a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="archive-entry-tag" data-filter="tag" data-value={tag}>{tag}</a>
                                 ))}
                             </div>
-                            <a href={getPostUrl(post)} class="link-underline mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-700 dark:text-primary-300" aria-label={`阅读全文：${post.data.title}`}>
+                            <a href={getPostUrl(post)} class="editorial-link archive-read-link" aria-label={`阅读全文：${post.data.title}`}>
                                 阅读全文 <span aria-hidden="true">→</span>
                             </a>
                         </div>
@@ -79,17 +78,171 @@ const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a
 </Layout>
 
 <style>
-    .archive-filter {
-        min-height: 2.75rem;
+    .archive-page {
+        border-top: 1px solid var(--e-line);
+        padding-bottom: 2rem;
+    }
+    .archive-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 1.5rem 3rem;
+        padding: 2.5rem 0 2rem;
+    }
+    .archive-header .editorial-title { margin: 0.7rem 0 0.9rem; }
+    .archive-header .editorial-lead { max-width: 40rem; }
+    .archive-count {
+        margin: 0 0 0.35rem;
+        color: var(--e-muted);
         font-size: 0.875rem;
+        line-height: 1.8;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+    .archive-topics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.75rem;
+        border-bottom: 1px solid var(--e-line);
+    }
+    .archive-filter {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        color: var(--e-muted);
+        font-size: 0.875rem;
+        text-decoration: none;
+        text-underline-offset: 0.3em;
+    }
+    .archive-topic {
+        gap: 0.6rem;
+        padding: 0.75rem 0;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        font-weight: 600;
+    }
+    .archive-topic-count {
+        font-size: 0.875rem;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+    .archive-topic.is-active {
+        border-bottom-color: var(--e-accent);
+        color: var(--e-ink);
+    }
+    .archive-filter:hover,
+    .archive-entry a:hover { color: var(--e-accent); }
+    .archive-tags {
+        border-bottom: 1px solid var(--e-line);
+        padding: 0.5rem 0;
+    }
+    .archive-tags summary {
+        width: fit-content;
+        min-height: 2.75rem;
+        padding: 0.7rem 0;
+        cursor: pointer;
+        color: var(--e-muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+    .archive-tags summary:hover,
+    .archive-tags[open] summary { color: var(--e-ink); }
+    .archive-tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 1.25rem;
+        padding-bottom: 0.5rem;
+    }
+    .archive-tag.is-active {
+        color: var(--e-accent);
+        font-weight: 600;
+        text-decoration: underline;
+    }
+    .archive-entry {
+        display: grid;
+        grid-template-columns: 8rem minmax(0, 1fr);
+        column-gap: 2.25rem;
+        padding: 2rem 0;
+        border-bottom: 1px solid var(--e-line);
+    }
+    .archive-date {
+        padding-top: 0.25rem;
+        color: var(--e-muted);
+        font-size: 0.875rem;
+        line-height: 1.8;
+        font-variant-numeric: tabular-nums;
+    }
+    .archive-entry-body { min-width: 0; }
+    .archive-entry h2 {
+        max-width: 48rem;
+        margin: 0;
+        color: var(--e-ink);
+        font-size: clamp(1.125rem, 2.1vw, 1.4rem);
+        font-weight: 700;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+    .archive-entry h2 a { text-decoration: none; }
+    .archive-description {
+        max-width: 48rem;
+        margin: 0.7rem 0 0;
+        color: var(--e-muted);
+        font-size: 1rem;
+        line-height: 1.9;
+        overflow-wrap: anywhere;
+    }
+    .archive-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 0.85rem;
+        margin-top: 0.65rem;
+        color: var(--e-muted);
+        font-size: 0.875rem;
+        line-height: 1.8;
+    }
+    .archive-meta a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        text-decoration: none;
+        text-underline-offset: 0.3em;
+    }
+    .archive-meta a:hover { text-decoration: underline; }
+    .archive-entry-topic { color: var(--e-accent); }
+    .archive-meta-separator { color: var(--e-line); }
+    .archive-read-link { margin-top: 0.1rem; }
+    .archive-empty {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
+        padding: 2rem 0;
+        border-bottom: 1px solid var(--e-line);
+        color: var(--e-muted);
+        font-size: 1rem;
+        line-height: 1.8;
     }
     [data-archive] a:focus-visible,
     [data-archive] summary:focus-visible {
-        outline: 2px solid #2563eb;
-        outline-offset: 3px;
+        outline: 2px solid var(--e-accent);
+        outline-offset: 4px;
     }
-    [data-post-card][hidden], [data-empty-state][hidden] {
-        display: none;
+    [data-post-card][hidden], [data-empty-state][hidden] { display: none; }
+    @media (max-width: 639px) {
+        .archive-header {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1rem;
+            padding: 1.75rem 0 1.5rem;
+        }
+        .archive-count { text-align: left; }
+        .archive-topics { column-gap: 1.25rem; }
+        .archive-entry {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.65rem;
+            padding: 1.5rem 0;
+        }
+        .archive-date { padding: 0; }
     }
 </style>
 
@@ -131,7 +284,7 @@ const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a
                 const nextTag = kind === 'tag' ? value : '';
                 link.href = makeUrl(nextTopic, nextTag);
                 const active = kind === 'topic' ? state.topic === value : kind === 'tag' && state.tag === value;
-                if (link.classList.contains('tag-filter')) {
+                if (link.classList.contains('archive-filter')) {
                     link.classList.toggle('is-active', active);
                     link.setAttribute('aria-current', active ? 'true' : 'false');
                 }
