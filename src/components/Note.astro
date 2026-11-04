@@ -31,9 +31,9 @@ const titles = {
 
 <style>
   .note-block {
-    --note-accent: #1e40af;
-    --note-line: #bfcee7;
-    --note-surface: #f4f7fc;
+    --note-accent: var(--e-accent);
+    --note-line: var(--e-line);
+    --note-surface: var(--e-soft);
     width: 100%;
     min-width: 0;
     max-width: 100%;
@@ -48,7 +48,7 @@ const titles = {
 
   .note-block[data-note-type="warning"] {
     --note-accent: #92400e;
-    --note-line: #e8d5aa;
+    --note-line: var(--e-gold);
     --note-surface: #faf8f2;
   }
 
@@ -58,15 +58,9 @@ const titles = {
     --note-surface: #f3f8f5;
   }
 
-  :global(.dark) .note-block {
-    --note-accent: #bfdbfe;
-    --note-line: #334a6c;
-    --note-surface: #101b2d;
-  }
-
   :global(.dark) .note-block[data-note-type="warning"] {
-    --note-accent: #fde68a;
-    --note-line: #645031;
+    --note-accent: var(--e-gold);
+    --note-line: var(--e-gold);
     --note-surface: #211d17;
   }
 

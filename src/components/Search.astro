@@ -9,12 +9,12 @@ const hintId = id + '-hint';
 <div class="relative" data-site-search role="search" aria-label="搜索文章">
     <label for={inputId} class="sr-only">搜索文章</label>
     <div class="relative">
-        <svg class="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" fill="none" viewBox="0 0 20 20"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" /></svg>
-        <input type="search" id={inputId} data-search-input aria-controls={resultsId} aria-describedby={hintId} autocomplete="off" spellcheck="false" placeholder="搜索文章…" class="block min-h-11 w-full rounded-lg border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-base text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 lg:text-sm" />
+        <svg class="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[color:var(--e-muted)]" aria-hidden="true" fill="none" viewBox="0 0 20 20"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" /></svg>
+        <input type="search" id={inputId} data-search-input aria-controls={resultsId} aria-describedby={hintId} autocomplete="off" spellcheck="false" placeholder="搜索文章…" class="block min-h-11 w-full rounded-lg border border-[color:var(--e-line)] bg-[var(--e-paper)] py-2.5 pl-10 pr-3 text-base text-[color:var(--e-ink)] shadow-sm placeholder:text-[color:var(--e-muted)] focus:border-[color:var(--e-accent)] focus:outline-none focus:ring-2 focus:ring-[color:var(--e-accent)] lg:text-sm" />
     </div>
     <span id={hintId} class="sr-only">输入至少两个字符，使用上下方向键浏览结果，Escape 关闭结果。</span>
     <div class="sr-only" data-search-status role="status" aria-live="polite" aria-atomic="true"></div>
-    <div id={resultsId} data-search-panel hidden role="region" aria-label="文章搜索结果" class="relative z-50 mt-2 max-h-80 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800 lg:absolute lg:min-w-80"></div>
+    <div id={resultsId} data-search-panel hidden role="region" aria-label="文章搜索结果" class="relative z-50 mt-2 max-h-80 w-full overflow-y-auto rounded-lg border border-[color:var(--e-line)] bg-[var(--e-surface)] shadow-lg lg:absolute lg:min-w-80"></div>
 </div>
 
 <style>
@@ -70,14 +70,14 @@ const hintId = id + '-hint';
         };
         const showMessage = (message: string, retry = false) => {
             const text = document.createElement('p');
-            text.className = 'px-4 py-3 text-sm leading-6 text-slate-600 dark:text-slate-300';
+            text.className = 'px-4 py-3 text-sm leading-6 text-[color:var(--e-muted)]';
             text.textContent = message;
             panel.replaceChildren(text);
             if (retry) {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.textContent = '重试搜索';
-                button.className = 'mx-4 mb-3 min-h-11 rounded-lg px-3 text-sm font-semibold text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300';
+                button.className = 'mx-4 mb-3 min-h-11 rounded-lg px-3 text-sm font-semibold text-[color:var(--e-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--e-accent)]';
                 button.addEventListener('click', () => { input.focus(); void runSearch(); });
                 panel.append(button);
             }
@@ -95,18 +95,18 @@ const hintId = id + '-hint';
                 if (version !== requestVersion || !root.contains(document.activeElement)) return;
                 const matches = fuse.search(query);
                 const list = document.createElement('ul');
-                list.className = 'divide-y divide-slate-100 dark:divide-slate-700';
+                list.className = 'divide-y divide-[color:var(--e-line)]';
                 for (const { item } of matches.slice(0, 6)) {
                     const url = new URL(item.url, window.location.origin);
                     if (url.origin !== window.location.origin) continue;
                     const link = document.createElement('a');
                     link.href = url.pathname + url.search + url.hash;
-                    link.className = 'block px-4 py-3 hover:bg-slate-50 focus:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:hover:bg-slate-700 dark:focus:bg-slate-700';
+                    link.className = 'block px-4 py-3 hover:bg-[var(--e-soft)] focus:bg-[var(--e-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--e-accent)]';
                     const title = document.createElement('span');
-                    title.className = 'block text-sm font-semibold leading-6 text-slate-900 dark:text-slate-100';
+                    title.className = 'block text-sm font-semibold leading-6 text-[color:var(--e-ink)]';
                     title.textContent = item.title;
                     const description = document.createElement('span');
-                    description.className = 'mt-1 block text-sm leading-5 text-slate-600 dark:text-slate-300';
+                    description.className = 'mt-1 block text-sm leading-5 text-[color:var(--e-muted)]';
                     description.textContent = item.description || '';
                     link.append(title, description);
                     const entry = document.createElement('li');

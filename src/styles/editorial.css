@@ -1,23 +1,31 @@
 /* Shared reading-first typography and colors across the site. */
 :root {
-  --e-ink: #0f172a;
-  --e-muted: #526074;
-  --e-line: #d7dee7;
-  --e-accent: #1d4ed8;
+  --e-ink: #202b3b;
+  --e-muted: #536171;
+  --e-line: #cdd2d9;
+  --e-accent: #2b4d7d;
   --e-surface: #ffffff;
-  --e-paper: #f8fafc;
+  --e-paper: #f4f5f7;
+  --e-soft: #e9edf2;
+  --e-navy: #2b4d7d;
+  --e-gold: #d4ac63;
+  --e-orange: #e56335;
+  --e-red: #cd2435;
 }
 .dark {
-  --e-ink: #e2e8f0;
-  --e-muted: #a5b2c5;
-  --e-line: #2b394f;
-  --e-accent: #93c5fd;
-  --e-surface: #0f172a;
-  --e-paper: #020617;
+  --e-ink: #f4f5f7;
+  --e-muted: #b5bfcd;
+  --e-line: #394555;
+  --e-accent: #b6c8e1;
+  --e-surface: #172435;
+  --e-paper: #111c2b;
+  --e-soft: #223247;
 }
+body { background: var(--e-paper); color: var(--e-ink); }
 .editorial { color: var(--e-ink); }
 .editorial-shell { max-width: 68rem; margin-inline: auto; }
 .editorial-title {
+  color: var(--e-accent);
   font-family: 'Smiley Sans', system-ui, sans-serif;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 400;
@@ -40,6 +48,8 @@
 .editorial-section-title { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
 .editorial-meta { color: var(--e-muted); font-size: .875rem; line-height: 1.8; }
 .editorial-rule { border-color: var(--e-line); }
+#back-to-top { background: var(--e-navy); color: #f4f5f7; border: 1px solid var(--e-accent); }
+#back-to-top:hover { background: #243f67; }
 .editorial :where(a, button, summary):focus-visible {
   outline: 2px solid var(--e-accent);
   outline-offset: 4px;

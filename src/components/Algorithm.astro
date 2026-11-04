@@ -90,19 +90,13 @@ try {
   .algorithm-frame {
     overflow-x: auto;
     padding: 1rem 1.25rem;
-    border: 1px solid rgba(148, 163, 184, 0.32);
+    border: 1px solid var(--e-line);
     border-radius: 0.75rem;
-    background:
-      linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(6, 182, 212, 0.04)),
-      rgba(255, 255, 255, 0.86);
+    background: var(--e-surface);
     box-shadow: 0 12px 30px -24px rgba(15, 23, 42, 0.35);
   }
 
   :global(.dark) .algorithm-frame {
-    border-color: rgba(30, 64, 175, 0.42);
-    background:
-      linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(6, 182, 212, 0.06)),
-      rgba(2, 6, 23, 0.82);
     box-shadow: 0 16px 34px -26px rgba(0, 0, 0, 0.75);
   }
 
@@ -118,33 +112,20 @@ try {
   .algorithm-body :global(.ps-root) {
     font-family: KaTeX_Main, 'Times New Roman', Times, serif;
     font-size: 0.95em;
-    color: #0f172a;
+    color: var(--e-ink);
     -webkit-font-smoothing: antialiased;
-  }
-
-  :global(.dark) .algorithm-body :global(.ps-root) {
-    color: #e2e8f0;
   }
 
   .algorithm-body :global(.ps-algorithm) {
     margin: 0;
-    border-top: 2px solid rgba(37, 99, 235, 0.55);
-    border-bottom: 2px solid rgba(37, 99, 235, 0.55);
+    border-top: 2px solid var(--e-accent);
+    border-bottom: 2px solid var(--e-accent);
   }
 
   .algorithm-body :global(.ps-algorithm.with-caption) > :global(.ps-line:first-child) {
     padding-bottom: 0.35rem;
     margin-bottom: 0.35rem;
-    border-bottom: 1px solid rgba(37, 99, 235, 0.28);
-  }
-
-  :global(.dark) .algorithm-body :global(.ps-algorithm) {
-    border-top-color: rgba(103, 232, 249, 0.5);
-    border-bottom-color: rgba(103, 232, 249, 0.5);
-  }
-
-  :global(.dark) .algorithm-body :global(.ps-algorithm.with-caption) > :global(.ps-line:first-child) {
-    border-bottom-color: rgba(103, 232, 249, 0.3);
+    border-bottom: 1px solid var(--e-line);
   }
 
   .algorithm-body :global(.ps-line) {
@@ -172,11 +153,7 @@ try {
     font-variant: normal;
     font-style: normal;
     text-transform: none;
-    color: #2563eb;
-  }
-
-  :global(.dark) .algorithm-body :global(.ps-keyword) {
-    color: #67e8f9;
+    color: var(--e-accent);
   }
 
   /* 标题行（"算法 1 XXX"）整行走正文色，只是加粗 */
@@ -188,11 +165,7 @@ try {
     font-family: KaTeX_Main, 'Times New Roman', Times, serif;
     font-weight: 400;
     font-style: italic;
-    color: #64748b;
-  }
-
-  :global(.dark) .algorithm-body :global(.ps-comment) {
-    color: #94a3b8;
+    color: var(--e-muted);
   }
 
   .algorithm-body :global(.ps-linenum) {
@@ -204,11 +177,7 @@ try {
     font-size: 0.72em;
     line-height: 1em;
     text-align: right;
-    color: #94a3b8;
-  }
-
-  :global(.dark) .algorithm-body :global(.ps-linenum) {
-    color: #64748b;
+    color: var(--e-muted);
   }
 
   .algorithm-body :global(.ps-algorithmic.with-linenum) :global(.ps-line.ps-code) {
@@ -222,7 +191,7 @@ try {
   .algorithm-body :global(.ps-algorithmic.with-scopelines) :global(div.ps-block) {
     border-left-style: solid;
     border-left-width: 0.1em;
-    border-left-color: rgba(148, 163, 184, 0.45);
+    border-left-color: var(--e-line);
     padding-left: 0.6em;
   }
 
@@ -235,7 +204,7 @@ try {
     margin: 0 0 0.6rem;
     font-family: 'Sometype Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.76rem;
-    color: #be123c;
+    color: var(--e-red);
   }
 
   :global(.dark) .algorithm-error {
@@ -248,10 +217,6 @@ try {
     font-family: 'Sometype Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.78rem;
     line-height: 1.7;
-    color: #475569;
-  }
-
-  :global(.dark) .algorithm-source {
-    color: #94a3b8;
+    color: var(--e-muted);
   }
 </style>

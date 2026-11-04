@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import BrandStripe from '../components/BrandStripe.astro';
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { getPublishedPosts, getPostTopic, getPostUrl, TOPICS } from '../lib/posts';
 
@@ -39,6 +40,7 @@ const signatureProjects = [
     <div class="home editorial">
         <section class="intro" aria-labelledby="intro-heading">
             <div class="intro-copy">
+                <BrandStripe />
                 <p class="byline">Lizyoko <span aria-hidden="true">/</span> 信息与通信工程 + AI</p>
                 <h1 id="intro-heading"><span>记录成长，</span><span>也记录技术探索。</span></h1>
                 <p class="intro-description">曾参与 5G RAN L2 MAC 与 O-RAN rAPP 开发，现在关注 AI 研究与应用、多 Agent 协作，以及 AI 系统的工程实践。这里存放我的学习笔记和动手做过的项目。</p>
@@ -161,6 +163,7 @@ const signatureProjects = [
     .byline { color: var(--muted); font-size: .875rem; line-height: 1.8; }
     .byline span { margin-inline: .65rem; color: var(--accent); }
     h1 {
+        color: var(--accent);
         margin-top: 1.25rem;
         font-family: 'Smiley Sans', system-ui, sans-serif;
         font-size: clamp(1.875rem, 4.4vw, 3.5rem);
@@ -204,7 +207,7 @@ const signatureProjects = [
     .section-heading p, .section-aside > p { color: var(--muted); font-size: .875rem; line-height: 1.8; }
     .featured-grid { display: grid; gap: 2rem; }
     .featured-article { min-width: 0; padding-block: 1.25rem .75rem; border-top: 1px solid var(--line); }
-    .featured-lead { border-top: 2px solid var(--accent); }
+    .featured-lead { border-top: 2px solid var(--e-gold); }
     .article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .8125rem; }
     .article-meta a { display: inline-flex; align-items: center; min-height: 2rem; color: var(--accent); }
     time { color: var(--muted); font-size: .8125rem; white-space: nowrap; }

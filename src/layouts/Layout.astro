@@ -83,7 +83,7 @@ const structuredData = type === 'article' ? {
       }
     </script>
   </head>
-  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+  <body class="min-h-screen flex flex-col font-sans antialiased">
     <a href="#main-content" class="skip-link">跳到正文</a>
     <Header tone={tone} />
     <main id="main-content" tabindex="-1" class={`flex-grow w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 ${wide ? 'max-w-6xl' : 'max-w-4xl'}`}>
@@ -95,9 +95,7 @@ const structuredData = type === 'article' ? {
       tabindex="-1"
       aria-hidden="true"
       aria-label="返回顶部"
-      class={`fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 ${tone === 'essay'
-        ? 'bg-slate-700 text-slate-50 hover:bg-slate-900 dark:bg-slate-300 dark:text-slate-900'
-        : 'bg-primary-600 text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-400'}`}
+      class="fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
     </button>

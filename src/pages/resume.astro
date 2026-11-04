@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import BrandStripe from '../components/BrandStripe.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { BookOpenText, Code, Mail, Printer } from '@lucide/astro';
 
@@ -120,6 +121,7 @@ const organizations = [
 <Layout title="Lizyoko 简历 | Lizlog" description="Lizyoko 的教育、工作与项目经历、技术方向及文章选读。" wide>
     <div id="resume-document" class="editorial editorial-shell cv">
         <header class="cv-header">
+            <BrandStripe />
             <p class="editorial-kicker">CURRICULUM VITAE</p>
             <h1 class="editorial-title">Lizyoko</h1>
             <p class="editorial-lead cv-introduction">
@@ -383,6 +385,7 @@ const organizations = [
     .cv-section { padding-block: 2rem; border-bottom: 1px solid var(--e-line); scroll-margin-top: 6rem; }
     .cv-section:last-child { border-bottom: 0; }
     .cv-section h2 { margin: 0 0 1.4rem; }
+    .cv-section h2::before { content: ''; display: inline-block; width: 3px; height: .85em; margin-right: .65rem; background: var(--e-gold); }
     .cv-section-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1.4rem; }
     .cv-section-header h2 { margin-bottom: 0; }
     .cv-entry + .cv-entry { margin-top: 1.9rem; }
@@ -392,7 +395,7 @@ const organizations = [
     .cv h3 a { text-decoration: underline; text-decoration-color: var(--e-line); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
     .cv h3 a:hover { color: var(--e-accent); text-decoration-color: currentColor; }
     .cv-subtitle { margin-top: 0.25rem; color: var(--e-muted); }
-    .cv-period { flex: 0 0 auto; white-space: nowrap; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--e-muted); }
+    .cv-period { flex: 0 0 auto; white-space: nowrap; font-family: 'Sometype Mono', monospace; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--e-muted); }
     .cv-points { list-style: disc; margin: 0.8rem 0 0; padding-left: 1.25rem; }
     .cv-points li + li { margin-top: 0.45rem; }
     .cv-points li::marker { color: var(--e-muted); }
@@ -481,6 +484,7 @@ const organizations = [
         .cv-contacts :global(svg) { display: none; }
         .cv-section { padding: 3.5mm 0; scroll-margin-top: 0; }
         .cv-section h2 { font-size: 13pt; margin-bottom: 2.5mm; break-after: avoid; }
+        .cv-section h2::before { display: none; }
         .cv-section-header { margin-bottom: 2.5mm; }
         .cv-section-header h2 { margin-bottom: 0; }
         .cv-entry { break-inside: avoid; page-break-inside: avoid; }

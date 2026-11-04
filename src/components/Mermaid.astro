@@ -67,20 +67,18 @@ const accessibleTitle = title ?? '流程图';
     return mermaidPromise;
   }
 
-  const themeVariables = {
-    light: {
-      background: 'transparent', primaryColor: '#eff6ff', primaryTextColor: '#0f172a',
-      primaryBorderColor: '#93c5fd', lineColor: '#2563eb', secondaryColor: '#ecfeff',
-      tertiaryColor: '#fff7ed', edgeLabelBackground: '#ffffff', clusterBkg: '#f8fafc',
-      clusterBorder: '#cbd5e1', fontFamily: 'Alimama FangYuanTi, system-ui, sans-serif',
-    },
-    dark: {
-      background: 'transparent', primaryColor: '#0f172a', primaryTextColor: '#e0f2fe',
-      primaryBorderColor: '#0e7490', lineColor: '#22d3ee', secondaryColor: '#082f49',
-      tertiaryColor: '#111827', edgeLabelBackground: '#020617', clusterBkg: '#020617',
-      clusterBorder: '#1e293b', fontFamily: 'Alimama FangYuanTi, system-ui, sans-serif',
-    },
-  };
+  function getThemeVariables() {
+    // Mermaid needs resolved colors rather than CSS var() expressions.
+    const styles = getComputedStyle(document.documentElement);
+    const token = (name: string) => styles.getPropertyValue('--e-' + name).trim();
+    return {
+      background: 'transparent', primaryColor: token('soft'), primaryTextColor: token('ink'),
+      primaryBorderColor: token('accent'), lineColor: token('accent'), secondaryColor: token('surface'),
+      secondaryTextColor: token('ink'), tertiaryColor: token('paper'), tertiaryTextColor: token('ink'),
+      textColor: token('ink'), edgeLabelBackground: token('surface'), clusterBkg: token('paper'),
+      clusterBorder: token('line'), fontFamily: 'Alimama FangYuanTi, system-ui, sans-serif',
+    };
+  }
 
   function updateOverflowHint(state: DiagramState) {
     if (!state.dialog.open) state.hint.hidden = state.target.scrollWidth <= state.frame.clientWidth - 32;
@@ -102,7 +100,7 @@ const accessibleTitle = title ?? '流程图';
           startOnLoad: false,
           securityLevel: 'strict',
           theme: 'base',
-          themeVariables: themeVariables[mode],
+          themeVariables: getThemeVariables(),
           flowchart: { curve: 'basis', htmlLabels: false, padding: 16, useMaxWidth: false },
         });
         const result = await mermaid.render('reading-diagram-' + (++renderId), state.source);
@@ -224,51 +222,43 @@ const accessibleTitle = title ?? '流程图';
 </script>
 
 <style>
-  .mermaid-figure { min-width: 0; color: #0f172a; }
-  :global(.dark) .mermaid-figure { color: #e2e8f0; }
+  .mermaid-figure { min-width: 0; color: var(--e-ink); }
   .mermaid-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
-  .mermaid-caption { flex: 1; font-size: 0.875rem; font-weight: 700; color: #1d4ed8; }
-  :global(.dark) .mermaid-caption { color: #67e8f9; }
+  .mermaid-caption { flex: 1; font-size: 0.875rem; font-weight: 700; color: var(--e-accent); }
   .mermaid-button {
-    min-height: 2.75rem; padding: 0.5rem 0.85rem; border: 1px solid #94a3b8; border-radius: 0.5rem;
-    background: #fff; color: #334155; font: inherit; font-size: 0.875rem; cursor: pointer;
+    min-height: 2.75rem; padding: 0.5rem 0.85rem; border: 1px solid var(--e-muted); border-radius: 0.5rem;
+    background: var(--e-surface); color: var(--e-ink); font: inherit; font-size: 0.875rem; cursor: pointer;
   }
-  .mermaid-button:hover { background: #eff6ff; }
-  .mermaid-button:disabled { color: #64748b; cursor: wait; }
-  :global(.dark) .mermaid-button { color: #e2e8f0; background: #0f172a; border-color: #64748b; }
-  :global(.dark) .mermaid-button:hover { background: #1e293b; }
+  .mermaid-button:hover { background: var(--e-soft); }
+  .mermaid-button:disabled { color: var(--e-muted); cursor: wait; }
   .mermaid-button:focus-visible, .mermaid-frame:focus-visible, .mermaid-expanded:focus-visible {
-    outline: 3px solid #38bdf8; outline-offset: 3px;
+    outline: 3px solid var(--e-accent); outline-offset: 3px;
   }
   .mermaid-frame {
     overflow-x: auto; padding: 1rem; min-height: 12rem; max-width: 100%;
-    border: 1px solid #cbd5e1; border-radius: 0.75rem;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(6, 182, 212, 0.04)), rgba(255, 255, 255, 0.86);
+    border: 1px solid var(--e-line); border-radius: 0.75rem;
+    background: var(--e-surface);
   }
-  :global(.dark) .mermaid-frame { border-color: #334155; background: #0f172a; }
   .mermaid-diagram { width: max-content; min-width: 100%; display: grid; justify-items: center; }
   .mermaid-diagram :global(svg) { display: block; max-width: none; height: auto; }
-  .mermaid-loading { padding: 3rem 0; font-size: 0.875rem; color: #475569; }
-  :global(.dark) .mermaid-loading { color: #cbd5e1; }
-  .mermaid-hint { margin-top: 0.5rem; font-size: 0.875rem; color: #475569; }
-  :global(.dark) .mermaid-hint { color: #cbd5e1; }
+  .mermaid-loading { padding: 3rem 0; font-size: 0.875rem; color: var(--e-muted); }
+  .mermaid-hint { margin-top: 0.5rem; font-size: 0.875rem; color: var(--e-muted); }
   .mermaid-retry { margin-top: 0.75rem; }
   .mermaid-dialog {
     width: min(96vw, 90rem); max-width: 96vw; max-height: 90vh; max-height: 90dvh;
-    margin: auto; padding: 0; border: 1px solid #94a3b8; border-radius: 0.9rem;
-    background: #f8fafc; color: #0f172a;
+    margin: auto; padding: 0; border: 1px solid var(--e-muted); border-radius: 0.9rem;
+    background: var(--e-paper); color: var(--e-ink);
   }
-  .mermaid-dialog::backdrop { background: rgba(2, 6, 23, 0.75); }
-  :global(.dark) .mermaid-dialog { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+  .mermaid-dialog::backdrop { background: rgba(17, 28, 43, 0.75); }
   .mermaid-dialog-header {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.75rem 1rem; border-bottom: 1px solid #94a3b8; font-size: 1rem; font-weight: 600;
+    padding: 0.75rem 1rem; border-bottom: 1px solid var(--e-line); font-size: 1rem; font-weight: 600;
   }
   .mermaid-expanded { overflow: auto; padding: 1rem; max-height: calc(90vh - 5rem); max-height: calc(90dvh - 5rem); }
   .mermaid-source, .mermaid-diagram :global(.mermaid-source), .has-error .mermaid-diagram {
     white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.875rem; line-height: 1.7; text-align: left;
   }
-  .has-error .mermaid-diagram { width: auto; color: #9f1239; }
+  .has-error .mermaid-diagram { width: auto; color: var(--e-red); }
   :global(.dark) .has-error .mermaid-diagram { color: #fda4af; }
 </style>
 
