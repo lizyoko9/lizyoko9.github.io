@@ -11,6 +11,8 @@
   --e-gold: #d4ac63;
   --e-orange: #e56335;
   --e-red: #cd2435;
+  /* 单色信号色：分隔线、HUD 标记、当前导航。四色条只留给品牌条纹。 */
+  --e-signal: var(--e-gold);
 }
 .dark {
   --e-ink: #f4f5f7;
@@ -21,7 +23,7 @@
   --e-paper: #111c2b;
   --e-soft: #223247;
 }
-body { background: var(--e-paper); color: var(--e-ink); }
+body { background: var(--e-paper); color: var(--e-ink); overflow-x: clip; }
 .editorial { color: var(--e-ink); }
 .editorial-shell { max-width: 68rem; margin-inline: auto; }
 .editorial-title {
@@ -58,4 +60,58 @@ body { background: var(--e-paper); color: var(--e-ink); }
 .editorial :where(h1, h2, h3) { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   .editorial :where(a, button, summary) { transition: none; }
+}
+
+/* HUD 标注：等宽、大写、拉开字距，前面一小段信号色斜条。装饰用，配 aria-hidden。 */
+.hud-label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .35rem;
+  color: var(--e-muted);
+  font-family: 'Sometype Mono', monospace;
+  font-size: .6875rem;
+  font-weight: 500;
+  letter-spacing: .18em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+.hud-label::before {
+  content: '';
+  flex: none;
+  width: .7rem;
+  height: .25rem;
+  background: var(--e-signal);
+  transform: skewX(-30deg);
+}
+
+/* 通栏星空：放在 position: relative; isolation: isolate 的标题区里。 */
+.e-sky {
+  --sky-glow: rgb(43 77 125 / .07);
+  --sky-glow-warm: rgb(212 172 99 / .08);
+  position: absolute;
+  z-index: -1;
+  top: -2rem;
+  bottom: -3rem;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 70% at 82% 0%, var(--sky-glow), transparent 70%),
+    radial-gradient(ellipse 30% 40% at 8% 100%, var(--sky-glow-warm), transparent 70%);
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+.dark .e-sky {
+  --sky-glow: rgb(98 132 184 / .2);
+  --sky-glow-warm: rgb(229 99 53 / .07);
+}
+/* 星星在页边最亮，正文区域淡出。 */
+.e-sky > svg {
+  --sky-mask: radial-gradient(ellipse 42% 46% at 50% 58%, rgb(0 0 0 / .22), #000);
+  -webkit-mask-image: var(--sky-mask);
+  mask-image: var(--sky-mask);
+}
+@media print {
+  .e-sky, .hud-label { display: none; }
 }

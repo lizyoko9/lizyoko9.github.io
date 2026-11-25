@@ -1,4 +1,14 @@
-<div class="brand-stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+---
+interface Props {
+  variant?: 'classic' | 'diagonal';
+}
+
+const { variant = 'classic' } = Astro.props;
+---
+
+<div class:list={['brand-stripe', { diagonal: variant === 'diagonal' }]} aria-hidden="true">
+  <span></span><span></span><span></span><span></span>
+</div>
 
 <style>
   .brand-stripe { display: flex; width: 6.25rem; height: .25rem; margin-bottom: 1.5rem; }
@@ -7,5 +17,12 @@
   .brand-stripe span:nth-child(2) { background: var(--e-orange); }
   .brand-stripe span:nth-child(3) { background: var(--e-red); }
   .brand-stripe span:nth-child(4) { background: var(--e-navy); }
+  .diagonal {
+    width: 9rem;
+    height: .5rem;
+    gap: .25rem;
+    margin-inline-start: .15rem;
+  }
+  .diagonal span { transform: skewX(-30deg); }
   @media print { .brand-stripe { display: none; } }
 </style>

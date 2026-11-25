@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import BrandStripe from '../components/BrandStripe.astro';
+import StarField from '../components/StarField.astro';
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { getPublishedPosts, getPostTopic, getPostUrl, TOPICS } from '../lib/posts';
 
@@ -13,6 +14,12 @@ const topics = TOPICS.map((topic) => ({
     ...topic,
     count: posts.filter((post) => getPostTopic(post).slug === topic.slug).length,
 }));
+
+// A small constellation for the empty corner above the reading index.
+const constellation = [[14, 84], [70, 56], [126, 68], [184, 30], [244, 44], [286, 14]];
+const constellationPath = constellation.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join('');
+// Star-chart rings around a pole below the hero's right side.
+const chartRings = [520, 640, 760, 880];
 
 const signatureProjects = [
     {
@@ -39,20 +46,43 @@ const signatureProjects = [
 <Layout title="Lizyoko | Resume & Blog" description="Lizyoko 的通信与 AI 技术笔记，记录论文阅读、实验复现与工程实践。" wide>
     <div class="home editorial">
         <section class="intro" aria-labelledby="intro-heading">
+            <div class="e-sky sky" aria-hidden="true">
+                <svg class="sky-chart" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" focusable="false">
+                    {chartRings.map((r) => <circle cx="840" cy="1060" r={r} />)}
+                </svg>
+                <StarField seed={11} count={110} glints={0} />
+                <svg class="constellation" viewBox="0 0 360 100" focusable="false">
+                    <path class="constellation-line" d={constellationPath} />
+                    {constellation.map(([x, y], index) => <circle class="constellation-star" cx={x} cy={y} r={index === 3 ? 2.4 : 1.6} style={{ '--i': index }} />)}
+                    <path class="sky-glint" d="M110 6l1.3 4.7L116 12l-4.7 1.3L110 18l-1.3-4.7L104 12l4.7-1.3Z" />
+                    <path class="sky-glint" style="animation-delay: 2.4s" d="M226 82l1 3.6L230.6 87l-3.6 1L226 92l-1-3.6L221.4 87l3.6-1Z" />
+                    <g class="planet" transform="translate(342 26)">
+                        <circle r="7" />
+                        <ellipse class="planet-ring" rx="13" ry="3.4" transform="rotate(-18)" />
+                    </g>
+                </svg>
+            </div>
+            <script is:inline>
+                // 星座连线只在本次会话第一次打开首页时描绘。
+                try {
+                    if (sessionStorage.getItem('lizlog-sky-drawn')) document.currentScript.previousElementSibling.classList.add('is-drawn');
+                    else sessionStorage.setItem('lizlog-sky-drawn', '1');
+                } catch {}
+            </script>
             <div class="intro-copy">
-                <BrandStripe />
+                <BrandStripe variant="diagonal" />
                 <p class="byline">Lizyoko <span aria-hidden="true">/</span> 信息与通信工程 + AI</p>
-                <h1 id="intro-heading"><span>记录成长，</span><span>也记录技术探索。</span></h1>
+                <h1 id="intro-heading"><span>记录成长，</span><span>也记录技术探索<span class="title-planet">。</span></span></h1>
                 <p class="intro-description">曾参与 5G RAN L2 MAC 与 O-RAN rAPP 开发，现在关注 AI 研究与应用、多 Agent 协作，以及 AI 系统的工程实践。这里存放我的学习笔记和动手做过的项目。</p>
                 <div class="intro-links">
-                    <a class="text-link primary-link" href="/blog/">阅读文章 <ArrowRight size={18} aria-hidden="true" /></a>
-                    <a class="text-link" href="/resume/">简历与经历 <ArrowUpRight size={17} aria-hidden="true" /></a>
+                    <a class="text-link primary-link" href="/blog/"><span class="link-underline">阅读文章</span> <ArrowRight size={18} aria-hidden="true" /></a>
+                    <a class="text-link" href="/resume/"><span class="link-underline">简历与经历</span> <ArrowUpRight size={17} aria-hidden="true" /></a>
                 </div>
             </div>
 
             <nav class="topic-index" aria-labelledby="topics-heading">
                 <div class="index-heading">
-                    <h2 id="topics-heading">阅读索引</h2>
+                    <h2 id="topics-heading"><span class="hud-label" aria-hidden="true">SEC 01 · Index</span>阅读索引</h2>
                     <span>{posts.length} 篇笔记</span>
                 </div>
                 <ul>
@@ -60,7 +90,7 @@ const signatureProjects = [
                         <li>
                             <a href={`/blog/?topic=${topic.slug}`}>
                                 <span class="topic-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                                <span class="topic-name">{topic.title}</span>
+                                <span class="topic-name link-underline">{topic.title}</span>
                                 <span class="topic-count">{topic.count}<span class="sr-only"> 篇文章</span></span>
                                 <ArrowUpRight size={16} aria-hidden="true" />
                             </a>
@@ -74,6 +104,7 @@ const signatureProjects = [
         {featuredPosts.length > 0 && (
             <section class="featured section" aria-labelledby="featured-heading">
                 <div class="section-heading">
+                    <p class="hud-label" aria-hidden="true">SEC 02 · Featured</p>
                     <h2 id="featured-heading">精选文章</h2>
                     <p>从问题出发，深入一点。</p>
                 </div>
@@ -81,12 +112,12 @@ const signatureProjects = [
                     {featuredPosts.map((post, index) => (
                         <article class:list={['featured-article', { 'featured-lead': index === 0 }]}>
                             <div class="article-meta">
-                                <a href={`/blog/?topic=${getPostTopic(post).slug}`}>{getPostTopic(post).title}</a>
+                                <a href={`/blog/?topic=${getPostTopic(post).slug}`}><span class="link-underline">{getPostTopic(post).title}</span></a>
                                 <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
                             </div>
-                            <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
+                            <h3><a href={getPostUrl(post)}><span class="link-underline">{post.data.title}</span></a></h3>
                             <p>{post.data.description}</p>
-                            <a class="text-link article-link" href={getPostUrl(post)} aria-label={`阅读全文：${post.data.title}`}>阅读全文 <ArrowRight size={16} aria-hidden="true" /></a>
+                            <a class="text-link article-link" href={getPostUrl(post)} aria-label={`阅读全文：${post.data.title}`}><span class="link-underline">阅读全文</span> <ArrowRight size={16} aria-hidden="true" /></a>
                         </article>
                     ))}
                 </div>
@@ -95,9 +126,10 @@ const signatureProjects = [
 
         <section class="section split-section" aria-labelledby="latest-heading">
             <div class="section-aside">
+                <p class="hud-label" aria-hidden="true">SEC 03 · Logbook</p>
                 <h2 id="latest-heading">最近发布</h2>
                 <p>按时间，继续往下读。</p>
-                <a class="text-link" href="/blog/">全部文章 <ArrowRight size={16} aria-hidden="true" /></a>
+                <a class="text-link" href="/blog/"><span class="link-underline">全部文章</span> <ArrowRight size={16} aria-hidden="true" /></a>
             </div>
             <ol class="writing-list">
                 {latestPosts.map((post) => (
@@ -105,8 +137,8 @@ const signatureProjects = [
                         <article>
                             <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
                             <div>
-                                <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
-                                <a class="writing-topic" href={`/blog/?topic=${getPostTopic(post).slug}`}>{getPostTopic(post).title}</a>
+                                <h3><a href={getPostUrl(post)}><span class="link-underline">{post.data.title}</span></a></h3>
+                                <a class="writing-topic" href={`/blog/?topic=${getPostTopic(post).slug}`}><span class="link-underline">{getPostTopic(post).title}</span></a>
                             </div>
                         </article>
                     </li>
@@ -116,9 +148,10 @@ const signatureProjects = [
 
         <section class="section split-section work-section" aria-labelledby="work-heading">
             <div class="section-aside">
+                <p class="hud-label" aria-hidden="true">SEC 04 · Missions</p>
                 <h2 id="work-heading">项目与经历</h2>
                 <p>一些工程实践。</p>
-                <a class="text-link" href="/resume/">完整简历 <ArrowUpRight size={16} aria-hidden="true" /></a>
+                <a class="text-link" href="/resume/"><span class="link-underline">完整简历</span> <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
             <ol class="work-list">
                 {signatureProjects.map((project, index) => (
@@ -126,7 +159,7 @@ const signatureProjects = [
                         <span class="work-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                         <article>
                             <p class="work-category">{project.category}</p>
-                            <h3><a href={project.href}>{project.title}<ArrowUpRight size={18} aria-hidden="true" /></a></h3>
+                            <h3><a href={project.href}><span class="link-underline">{project.title}</span><ArrowUpRight size={18} aria-hidden="true" /></a></h3>
                             <p class="work-description">{project.description}</p>
                         </article>
                     </li>
@@ -156,10 +189,49 @@ const signatureProjects = [
     .home h2, .home h3 { font-weight: 700; }
     .home h3 { overflow-wrap: anywhere; }
     .intro {
+        position: relative;
+        isolation: isolate;
         display: grid;
         gap: 2rem;
         padding-block: 1rem 2.5rem;
     }
+    .sky-chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .sky-chart circle { fill: none; stroke: var(--e-navy); stroke-width: .6; opacity: .1; }
+    .sky-chart circle:nth-child(2) { stroke-dasharray: 1 5; opacity: .16; }
+    :global(.dark) .sky-chart circle { stroke: var(--e-accent); opacity: .07; }
+    .sky-glint { fill: var(--e-accent); opacity: .8; transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: no-preference) {
+        .sky-glint { animation: sky-twinkle 6s ease-in-out infinite; }
+    }
+    @keyframes sky-twinkle {
+        0%, 100% { opacity: .2; transform: scale(.6); }
+        50% { opacity: .9; transform: scale(1); }
+    }
+    .constellation {
+        display: none;
+        position: absolute;
+        top: .75rem;
+        right: max(1rem, calc(50vw - 36rem));
+        width: 19rem;
+        overflow: visible;
+    }
+    .constellation-line { fill: none; stroke: var(--e-accent); stroke-width: .8; stroke-dasharray: 2 4; opacity: .55; }
+    .constellation-star { fill: var(--e-accent); }
+    .constellation-star:nth-child(5) { fill: var(--e-gold); }
+    .planet circle { fill: var(--e-gold); opacity: .85; }
+    .planet-ring { fill: none; stroke: var(--e-orange); stroke-width: 1; opacity: .7; }
+    @media (prefers-reduced-motion: no-preference) {
+        .planet { animation: planet-drift 14s ease-in-out infinite alternate; }
+    }
+    @keyframes planet-drift { to { translate: -6px 3px; } }
+    /* 首次打开：连线从左往右描出来，星星依次亮起。 */
+    @media (prefers-reduced-motion: no-preference) {
+        .sky:not(.is-drawn) .constellation-line { animation: constellation-draw 1.6s cubic-bezier(.45, 0, .2, 1) .3s both; }
+        .sky:not(.is-drawn) .constellation-star { animation: star-appear .5s ease-out both; animation-delay: calc(.3s + var(--i) * .26s); }
+        .sky:not(.is-drawn) .planet circle, .sky:not(.is-drawn) .planet-ring { animation: star-appear .8s ease-out 1.8s both; }
+    }
+    @keyframes constellation-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes star-appear { from { opacity: 0; } }
     .byline { color: var(--muted); font-size: .875rem; line-height: 1.8; }
     .byline span { margin-inline: .65rem; color: var(--accent); }
     h1 {
@@ -171,7 +243,9 @@ const signatureProjects = [
         line-height: 1.35;
         letter-spacing: .015em;
     }
-    h1 span { display: block; }
+    h1 > span { display: block; }
+    /* 句号点成金色，像标题尽头的一颗小行星。 */
+    .title-planet { color: var(--e-gold); }
     .intro-description {
         max-width: 35rem;
         margin-top: 1.5rem;
@@ -190,31 +264,98 @@ const signatureProjects = [
         font-weight: 700;
     }
     .primary-link { color: var(--accent); text-decoration: underline; text-underline-offset: .4em; }
-    .topic-index { min-width: 0; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+    .primary-link:is(:hover, :focus-visible) { text-decoration: none; }
+    .topic-index { position: relative; isolation: isolate; min-width: 0; border-top: 1px solid var(--line); padding-top: 1.25rem; }
     .index-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
     .index-heading h2 { font-size: 1rem; }
+    .index-heading .hud-label { margin-bottom: .2rem; }
     .index-heading > span { font-size: .8125rem; color: var(--muted); }
     .topic-index li + li { border-top: 1px solid var(--line); }
     .topic-index li a { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto 1rem; align-items: center; gap: .75rem; padding-block: .9rem; min-height: 3.5rem; }
     .topic-number, .topic-count, time, .work-number { font-family: 'Sometype Mono', monospace; font-variant-numeric: tabular-nums; }
     .topic-number, .topic-count { color: var(--muted); font-size: .8125rem; }
-    .topic-name { font-weight: 700; }
+    .topic-name { justify-self: start; font-weight: 700; }
     .topic-index :global(svg) { color: var(--muted); }
     .index-note { margin-top: .75rem; color: var(--muted); font-size: .8125rem; line-height: 1.8; }
     .section { margin-top: 1.25rem; }
-    .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.25rem; margin-bottom: 1.5rem; }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.25rem; margin-bottom: 1.5rem; }
+    .section-heading .hud-label { flex-basis: 100%; }
     .section h2 { font-size: 1.25rem; }
     .section-heading p, .section-aside > p { color: var(--muted); font-size: .875rem; line-height: 1.8; }
     .featured-grid { display: grid; gap: 2rem; }
-    .featured-article { min-width: 0; padding-block: 1.25rem .75rem; border-top: 1px solid var(--line); }
-    .featured-lead { border-top: 2px solid var(--e-gold); }
+    .featured-article {
+        --panel-cut: 16px;
+        /* Length of the colored corner bracket along each edge. */
+        --panel-arm: calc(var(--panel-cut) + 1.25rem);
+        /* Stroke widths: top edge, sides, and the whole corner bracket. */
+        --panel-top: 1px;
+        --panel-side: 1px;
+        --panel-accent: 2px;
+        --panel-frame: var(--line);
+        --panel-topline: var(--panel-frame);
+        --panel-corner: var(--e-accent);
+        position: relative;
+        isolation: isolate;
+        min-width: 0;
+        padding: 1.25rem clamp(1rem, 3vw, 1.5rem) .75rem;
+    }
+    /* Clip just the panel layers so focus rings and content remain visible. */
+    .featured-article::before, .featured-article::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+    }
+    /* Outer layer: the frame colors, cut at the top-right corner. */
+    .featured-article::before {
+        background:
+            linear-gradient(var(--panel-corner) 0 0) top right / var(--panel-arm) var(--panel-arm) no-repeat,
+            linear-gradient(var(--panel-topline) 0 0) top / 100% var(--panel-top) no-repeat,
+            var(--panel-frame);
+        transition: background-color 200ms ease;
+        clip-path: polygon(0 0, calc(100% - var(--panel-cut)) 0, 100% var(--panel-cut), 100% 100%, 0 100%);
+    }
+    /*
+     * Inner layer: the card surface. Whatever it leaves uncovered is the frame,
+     * so the corner bracket gets --panel-accent on all three of its segments.
+     * A 45° stroke of width a needs the diagonals a·√2 apart, which puts the
+     * inner diagonal's ends at (100% − cut − a·(√2 − 1), a) and (100% − a, cut + a·(√2 − 1)).
+     */
+    .featured-article::after {
+        --a: var(--panel-accent);
+        --diag: calc(var(--panel-cut) + var(--a) * .4142);
+        background: var(--e-surface);
+        clip-path: polygon(
+            var(--panel-side) var(--panel-top),
+            calc(100% - var(--panel-arm)) var(--panel-top),
+            calc(100% - var(--panel-arm)) var(--a),
+            calc(100% - var(--diag)) var(--a),
+            calc(100% - var(--a)) var(--diag),
+            calc(100% - var(--a)) var(--panel-arm),
+            calc(100% - var(--panel-side)) var(--panel-arm),
+            calc(100% - var(--panel-side)) calc(100% - var(--panel-side)),
+            var(--panel-side) calc(100% - var(--panel-side))
+        );
+    }
+    .featured-lead { --panel-top: 2px; --panel-topline: var(--e-gold); --panel-corner: var(--e-orange); }
+    .featured-article:hover { --panel-frame: var(--e-accent); }
     .article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .8125rem; }
     .article-meta a { display: inline-flex; align-items: center; min-height: 2rem; color: var(--accent); }
     time { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
     .featured-article h3 { margin-top: .75rem; font-size: 1.375rem; line-height: 1.5; text-wrap: pretty; }
     .featured-article > p { max-width: 40rem; margin-top: 1rem; font-size: .9375rem; line-height: 1.9; color: var(--muted); }
     .article-link { margin-top: .75rem; }
-    .split-section { display: grid; gap: 1.5rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+    .split-section { position: relative; display: grid; gap: 1.5rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+    .split-section::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: 0;
+        width: 3rem;
+        height: 2px;
+        background: var(--e-signal);
+    }
     .section-aside > p { margin-top: .5rem; }
     .section-aside > a { margin-top: .5rem; color: var(--muted); }
     .writing-list li + li { border-top: 1px solid var(--line); }
@@ -227,7 +368,8 @@ const signatureProjects = [
     .work-list li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 1rem; padding-block: 1.5rem; }
     .work-list li:first-child { padding-top: 0; }
     .work-list li + li { border-top: 1px solid var(--line); }
-    .work-number { padding-top: .15rem; font-size: .8125rem; color: var(--muted); }
+    .work-number { padding-top: .15rem; font-size: .8125rem; color: var(--muted); transition: color 160ms ease; }
+    .work-list li:hover .work-number { color: var(--e-orange); }
     .work-category { color: var(--muted); font-size: .8125rem; line-height: 1.8; }
     .work-list h3 { margin-top: .25rem; font-size: 1.125rem; line-height: 1.6; }
     .work-list h3 a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; min-height: 2.75rem; }
@@ -243,8 +385,12 @@ const signatureProjects = [
         .featured-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; }
         .featured-lead h3 { font-size: 1.875rem; line-height: 1.4; }
         .split-section { grid-template-columns: 12rem minmax(0, 1fr); gap: 3rem; margin-top: 4rem; padding-top: 2.5rem; }
+        .constellation { display: block; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .home a { transition: none; }
+        .home a, .featured-article::before { transition: none; }
+    }
+    @media print {
+        .sky, .hud-label::before, .split-section::before { display: none; }
     }
 </style>

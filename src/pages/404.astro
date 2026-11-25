@@ -1,0 +1,114 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import PixelAstronaut from '../components/PixelAstronaut.astro';
+import StarField from '../components/StarField.astro';
+---
+
+<Layout title="404 · 信号丢失" description="找不到这个页面。返回 Lizlog 首页继续浏览。">
+    <section class="signal-loss" aria-labelledby="signal-loss-heading">
+        <StarField seed={404} count={90} night />
+        <div class="signal-copy">
+            <p class="signal-code">404</p>
+            <h1 id="signal-loss-heading">信号丢失</h1>
+            <p class="signal-caption" lang="en">LOST IN SPACE</p>
+            <p class="signal-description">找不到这个页面。</p>
+            <a class="signal-link" href="/"><ArrowLeft size={16} aria-hidden="true" /> 返回首页</a>
+        </div>
+        <div class="signal-visual" aria-hidden="true">
+            <span class="signal-orbit"></span>
+            <PixelAstronaut size="large" />
+        </div>
+    </section>
+</Layout>
+
+<style>
+    .signal-loss {
+        --signal-ink: #f4f5f7;
+        --signal-muted: #b5bfcd;
+        --signal-gold: var(--e-gold);
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        align-items: center;
+        gap: 1rem 2rem;
+        min-height: 25rem;
+        padding: clamp(1.5rem, 6vw, 3.75rem);
+        border: 1px solid var(--e-line);
+        color: var(--signal-ink);
+        text-align: center;
+        background: #111c2b;
+    }
+    .signal-loss :global(.star-field) {
+        z-index: -1;
+        -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / .3) 15%, #000 65%);
+        mask-image: linear-gradient(to right, rgb(0 0 0 / .3) 15%, #000 65%);
+    }
+    .signal-loss::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: radial-gradient(ellipse 60% 80% at 75% 45%, rgb(98 132 184 / .22), transparent 70%);
+        pointer-events: none;
+    }
+    .signal-code, .signal-caption {
+        color: var(--signal-gold);
+        font-family: 'Sometype Mono', monospace;
+    }
+    .signal-code { font-size: .875rem; letter-spacing: .15em; }
+    .signal-loss h1 {
+        margin-top: .25rem;
+        font-family: 'Smiley Sans', system-ui, sans-serif;
+        font-size: clamp(2.25rem, 10vw, 4.25rem);
+        line-height: 1.3;
+    }
+    .signal-caption { font-size: .875rem; letter-spacing: .12em; }
+    .signal-description { margin-top: 1.125rem; color: var(--signal-muted); }
+    .signal-link {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: .55rem;
+        margin-top: 1rem;
+        padding-inline: 1rem;
+        border: 1px solid var(--signal-gold);
+        color: var(--signal-ink);
+    }
+    .signal-link:hover { color: #111c2b; background: var(--signal-gold); }
+    .signal-link:focus-visible { outline: 2px solid var(--signal-gold); outline-offset: 4px; }
+    .signal-visual {
+        --e-accent: #b6c8e1;
+        --e-paper: #f4f5f7;
+        position: relative;
+        display: grid;
+        grid-row: 1;
+        min-height: 8rem;
+        place-items: center;
+    }
+    .signal-orbit {
+        position: absolute;
+        inline-size: min(100%, 14rem);
+        aspect-ratio: 2.5;
+        border: 1px solid #b6c8e15c;
+        border-radius: 50%;
+        transform: rotate(-18deg);
+    }
+    .signal-orbit::after {
+        content: '';
+        position: absolute;
+        inset: calc(50% - 2px) -2px auto auto;
+        width: 4px;
+        height: 4px;
+        background: var(--signal-gold);
+    }
+    @media (min-width: 38rem) {
+        .signal-loss { grid-template-columns: 1fr 1fr; text-align: left; }
+        .signal-visual { grid-row: auto; }
+    }
+    @media print {
+        .signal-loss { color: #202b3b; background: none; }
+        .signal-loss::after, .signal-visual { display: none; }
+        .signal-code, .signal-caption, .signal-description, .signal-link { color: inherit; }
+    }
+</style>

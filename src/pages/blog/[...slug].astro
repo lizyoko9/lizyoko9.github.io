@@ -26,6 +26,12 @@ const navigationPosts = seriesPosts.length > 1 ? seriesPosts : allPosts;
 const currentIndex = navigationPosts.findIndex((entry) => entry.id === post.id);
 const newerPost = currentIndex > 0 ? navigationPosts[currentIndex - 1] : undefined;
 const olderPost = currentIndex >= 0 && currentIndex < navigationPosts.length - 1 ? navigationPosts[currentIndex + 1] : undefined;
+// 中文按约 400 字/分钟、英文按约 200 词/分钟估算；先去掉代码块和 Markdown 符号。
+const plainText = (post.body ?? '').replace(/```[\s\S]*?```/g, ' ').replace(/[#>*_`\[\]()!|-]/g, ' ');
+const cjkCount = (plainText.match(/[\u3400-\u9fff]/g) ?? []).length;
+const wordCount = (plainText.replace(/[\u3400-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g) ?? []).length;
+const readingMinutes = Math.max(1, Math.round(cjkCount / 400 + wordCount / 200));
+const logDate = post.data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.');
 const relatedPosts = allPosts
     .filter((entry) => entry.id !== post.id)
     .map((entry) => {
@@ -53,10 +59,12 @@ const relatedPosts = allPosts
         <article id="article-content" class="article-body prose dark:prose-invert max-w-none prose-headings:font-bold prose-img:rounded-xl prose-pre:bg-slate-900 prose-pre:border prose-pre:border-slate-700/50 relative overflow-visible">
             <header class="article-header not-prose">
                 <a href="/blog/" class="editorial-link">← 文章目录</a>
+                <p class="hud-label article-hud" aria-hidden="true">LOG {logDate} · {getPostTopic(post).title} · {readingMinutes} MIN</p>
                 <h1>{post.data.title}</h1>
                 <p class="editorial-lead">{post.data.description}</p>
                 <div class="article-dates">
                     <span>发布于 <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time></span>
+                    <span>阅读约 {readingMinutes} 分钟</span>
                     {post.data.updatedDate && <span>更新于 <time datetime={post.data.updatedDate.toISOString()}>{post.data.updatedDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time></span>}
                 </div>
                 <div class="article-tags">
@@ -118,7 +126,8 @@ const relatedPosts = allPosts
     .article-body { min-width: 0; max-width: 48rem; margin-inline: auto; width: 100%; }
     .article-toc { display: none; }
     .article-header { padding-bottom: 1.5rem; margin-bottom: 2rem; border-bottom: 1px solid var(--e-line); }
-    .article-header h1 { margin-block: 1rem; font-size: clamp(1.875rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.4; text-wrap: pretty; }
+    .article-hud { margin-top: 1rem; margin-bottom: 0; }
+    .article-header h1 { margin-block: .35rem 1rem; font-size: clamp(1.875rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.4; text-wrap: pretty; }
     .article-dates { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.25rem; color: var(--e-muted); font-size: .875rem; }
     .article-dates time, .editorial-meta time { font-family: 'Sometype Mono', monospace; white-space: nowrap; }
     .article-tags { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; }

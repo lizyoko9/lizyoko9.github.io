@@ -1,0 +1,79 @@
+---
+interface Props {
+    size?: 'small' | 'large';
+}
+
+const { size = 'small' } = Astro.props;
+
+// Each character represents one pixel. A dot leaves the background visible.
+const sprite = [
+    '....oooo....',
+    '...owwwwo...',
+    '..owvvvvwo..',
+    '..owhvvvwo..',
+    '..owvvpvwo..',
+    '...owwwwo...',
+    '..oowwwwoo..',
+    '.owowppwowo.',
+    '.owowwwwowo.',
+    '..oowwwwoo..',
+    '...owoowo...',
+    '...owoowo...',
+    '..ooo..ooo..',
+];
+const colors: Record<string, string> = {
+    o: 'var(--e-accent)',
+    w: 'var(--e-paper)',
+    v: 'var(--e-navy)',
+    h: 'var(--e-gold)',
+    p: 'var(--e-orange)',
+};
+const pixels = sprite.flatMap((row, y) => Array.from(row).flatMap((pixel, x) =>
+    pixel === '.' ? [] : [`calc(var(--astronaut-pixel) * ${x}) calc(var(--astronaut-pixel) * ${y}) ${colors[pixel]}`],
+)).join(', ');
+---
+
+<span class:list={['pixel-astronaut', { 'pixel-astronaut-large': size === 'large' }]} aria-hidden="true" style={{ '--astronaut-pixels': pixels }}></span>
+
+<style>
+    .pixel-astronaut {
+        --astronaut-pixel: 2px;
+        position: relative;
+        display: inline-block;
+        flex: none;
+        width: calc(var(--astronaut-pixel) * 12);
+        height: calc(var(--astronaut-pixel) * 13);
+        margin-inline-end: .25rem;
+        pointer-events: none;
+    }
+    .pixel-astronaut-large {
+        --astronaut-pixel: 8px;
+        margin-inline-end: 0;
+    }
+    .pixel-astronaut::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: var(--astronaut-pixel);
+        height: var(--astronaut-pixel);
+        box-shadow: var(--astronaut-pixels);
+    }
+    @media (min-width: 38rem) {
+        .pixel-astronaut-large { --astronaut-pixel: 12px; }
+    }
+    @media (max-width: 22rem) {
+        .pixel-astronaut:not(.pixel-astronaut-large) { display: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .pixel-astronaut { animation: astronaut-float 3.8s ease-in-out; }
+        /* 悬停链接时宇航员持续漂浮；大号版本（404）始终漂浮。 */
+        :global(a:hover) > .pixel-astronaut { animation: astronaut-float 1.8s ease-in-out infinite; }
+        .pixel-astronaut-large { --float: calc(var(--astronaut-pixel) * -1); animation: astronaut-float 5s ease-in-out infinite; }
+    }
+    @keyframes astronaut-float {
+        50% { transform: translateY(var(--float, -2px)) rotate(var(--tilt, 0deg)); }
+    }
+    @media print {
+        .pixel-astronaut { display: none; }
+    }
+</style>

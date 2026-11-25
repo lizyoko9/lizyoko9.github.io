@@ -8,6 +8,7 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]);
 const htmlFiles = walk(root).filter(file => file.endsWith('.html'));
 assert(htmlFiles.length > 0, 'Build the site before checking it.');
+const notFoundFile = join(root, '404.html');
 const htmlByPath = new Map(htmlFiles.map(file => [file, readFileSync(file, 'utf8')]));
 const decode = value => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"')
   .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -34,8 +35,13 @@ for (const [file, html] of htmlByPath) {
   const pageUrl = origin + route;
   assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length, 1, route + ': expected one main heading');
   assert(!html.includes('id="site-loader"'), route + ': blocking loader returned');
-  assert.equal([...html.matchAll(/rel="canonical"/g)].length, 1, route + ': expected one canonical');
-  assert(html.includes('rel="canonical" href="' + pageUrl + '"'), route + ': incorrect canonical');
+  if (file === notFoundFile) {
+    assert(html.includes('name="robots" content="noindex"'), route + ': expected noindex');
+    assert(!html.includes('rel="canonical"'), route + ': error page must not set a canonical');
+  } else {
+    assert.equal([...html.matchAll(/rel="canonical"/g)].length, 1, route + ': expected one canonical');
+    assert(html.includes('rel="canonical" href="' + pageUrl + '"'), route + ': incorrect canonical');
+  }
   assert(html.includes('property="og:image"'), route + ': missing sharing image');
   assert(html.includes('name="description"'), route + ': missing description');
   assert(html.includes('id="mobile-menu"'), route + ': missing mobile navigation');
@@ -72,8 +78,9 @@ const publishedSearch = search.filter(post => post.url.startsWith('/blog/'));
 assert.equal(publishedSearch.length, sources.length - drafts.length, 'Search does not match published collection');
 const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => decode(match[1]));
-assert.equal(new Set(sitemapUrls).size, htmlFiles.length, 'Sitemap must cover every published page once');
-for (const url of sitemapUrls) resolveLocal(url, origin);
+const publishedHtmlFiles = htmlFiles.filter(file => file !== notFoundFile);
+assert.equal(new Set(sitemapUrls).size, publishedHtmlFiles.length, 'Sitemap must cover every published page once');
+for (const url of sitemapUrls) assert.notEqual(resolveLocal(url, origin), notFoundFile, 'Sitemap must exclude the error page');
 const rss = readFileSync(join(root, 'rss.xml'), 'utf8');
 assert.equal([...rss.matchAll(/<item>/g)].length, publishedSearch.length, 'RSS does not match published collection');
 assert(readFileSync(join(root, 'robots.txt'), 'utf8').includes(origin + '/sitemap.xml'));

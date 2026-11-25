@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import BrandStripe from '../components/BrandStripe.astro';
+import StarField from '../components/StarField.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { BookOpenText, Code, Mail, Printer } from '@lucide/astro';
 
@@ -124,6 +125,7 @@ const organizations = [
 <Layout title="Lizyoko 简历 | Lizlog" description="Lizyoko 的教育、工作与项目经历、技术方向及文章选读。" wide>
     <div id="resume-document" class="editorial editorial-shell cv">
         <header class="cv-header">
+            <div class="e-sky cv-sky" aria-hidden="true"><StarField seed={23} count={70} glints={3} /></div>
             <BrandStripe />
             <h1 class="editorial-title">Lizyoko</h1>
             <p class="editorial-lead cv-introduction">
@@ -164,6 +166,7 @@ const organizations = [
 
             <div class="cv-content">
                 <section id="education" class="cv-section" aria-labelledby="education-title">
+                    <p class="hud-label" aria-hidden="true">SEC 01 · Education</p>
                     <h2 id="education-title" class="editorial-section-title">教育经历</h2>
                     {education.map((item) => (
                         <article class="cv-entry cv-education">
@@ -179,6 +182,7 @@ const organizations = [
                 </section>
 
                 <section id="experience" class="cv-section" aria-labelledby="experience-title">
+                    <p class="hud-label" aria-hidden="true">SEC 02 · Experience</p>
                     <h2 id="experience-title" class="editorial-section-title">工作经历</h2>
                     {workExperience.map((item) => (
                         <article class="cv-entry">
@@ -197,6 +201,7 @@ const organizations = [
                 </section>
 
                 <section id="projects" class="cv-section" aria-labelledby="projects-title">
+                    <p class="hud-label" aria-hidden="true">SEC 03 · Projects</p>
                     <h2 id="projects-title" class="editorial-section-title">项目经历</h2>
                     {projects.map((project) => (
                         <article class="cv-entry">
@@ -235,6 +240,7 @@ const organizations = [
                 </section>
 
                 <section id="skills" class="cv-section" aria-labelledby="skills-title">
+                    <p class="hud-label" aria-hidden="true">SEC 04 · Stack</p>
                     <h2 id="skills-title" class="editorial-section-title">技术栈</h2>
                     <dl class="cv-skills">
                         {skillGroups.map((group) => (
@@ -247,6 +253,7 @@ const organizations = [
                 </section>
 
                 <section id="organizations" class="cv-section" aria-labelledby="organizations-title">
+                    <p class="hud-label" aria-hidden="true">SEC 05 · Crew</p>
                     <h2 id="organizations-title" class="editorial-section-title">组织经历</h2>
                     {organizations.map((org) => (
                         <article class="cv-entry">
@@ -260,6 +267,7 @@ const organizations = [
                 </section>
 
                 <section id="writing" class="cv-section" aria-labelledby="writing-title">
+                    <p class="hud-label" aria-hidden="true">SEC 06 · Logbook</p>
                     <div class="cv-section-header">
                         <h2 id="writing-title" class="editorial-section-title">文章选读</h2>
                         <a href="/blog/" class="editorial-link cv-all-writing">全部文章</a>
@@ -347,11 +355,16 @@ const organizations = [
     }
 
     .cv-header {
+        position: relative;
+        isolation: isolate;
         padding-block: 1.8rem 2rem;
         border-bottom: 1px solid var(--e-line);
     }
 
     .cv-header h1 { margin-block: 0.6rem 1rem; }
+    /* 简历的星空更稀、更低调，在标题区下边线前完全淡出。 */
+    .cv-sky { bottom: 0; opacity: .75; }
+    .cv-section .hud-label { margin-bottom: .2rem; }
     .cv-introduction { max-width: 46rem; }
     .cv-header-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 2rem; margin-top: 1.2rem; }
     .cv-contacts { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; list-style: none; margin: 0; padding: 0; }
@@ -394,7 +407,6 @@ const organizations = [
     .cv-section { padding-block: 2rem; border-bottom: 1px solid var(--e-line); scroll-margin-top: 6rem; }
     .cv-section:last-child { border-bottom: 0; }
     .cv-section h2 { margin: 0 0 1.4rem; }
-    .cv-section h2::before { content: ''; display: inline-block; width: 3px; height: .85em; margin-right: .65rem; background: var(--e-gold); }
     .cv-section-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1.4rem; }
     .cv-section-header h2 { margin-bottom: 0; }
     .cv-entry + .cv-entry { margin-top: 1.9rem; }
