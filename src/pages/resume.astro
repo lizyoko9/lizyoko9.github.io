@@ -96,10 +96,13 @@ const projects = [
         period: '个人项目',
         meta: 'local-first agent workspace',
         href: 'https://github.com/lizyoko9/bitdance-agenthub',
-        stack: ['TypeScript', 'Zustand', 'SQLite', 'Drizzle', 'Next.js', 'React'],
+        stars: '175+',
+        stack: ['TypeScript', 'Next.js', 'React', 'Zustand', 'SQLite', 'Drizzle', 'SSE'],
         points: [
-            '把 AI 协作做成 IM 群聊式体验，通过 Orchestrator 将一项任务拆分给多个 Agent 并行处理。',
-            '采用 local-first 思路组织多 Agent 工作空间，关注本地状态管理、任务上下文和协作过程的可视化表达。',
+            '面向 Coding Agent 的协作工作台，在 IM 群聊中共享文件与上下文、跟踪任务进度并查看交付产物。',
+            'Orchestrator 将需求拆为带依赖的任务 DAG，计划审批后并行派发就绪任务，跳过依赖失败的下游任务，并汇总各 Agent 的产物。',
+            '通过统一 Adapter 接入 Codex、Claude Code 和 OpenAI 兼容模型，将不同运行时的输出与工具调用转换为统一事件流。',
+            '用 SQLite 持久化会话与运行记录，通过 SSE 实时显示任务状态、工具调用和文件变更，断线重连后可补发缓存中的事件。',
         ],
     },
 ];
@@ -199,11 +202,18 @@ const organizations = [
                         <article class="cv-entry">
                             <div class="cv-entry-header">
                                 <div>
-                                    <h3>
-                                        {project.href
-                                            ? <a href={project.href} target="_blank" rel="noopener noreferrer">{project.title}</a>
-                                            : project.title}
-                                    </h3>
+                                    <div class="cv-project-heading">
+                                        <h3>
+                                            {project.href
+                                                ? <a href={project.href} target="_blank" rel="noopener noreferrer">{project.title}</a>
+                                                : project.title}
+                                        </h3>
+                                        {project.stars && (
+                                            <span class="cv-project-stars">
+                                                <span aria-hidden="true">★</span> GitHub <strong>{project.stars} Stars</strong>
+                                            </span>
+                                        )}
+                                    </div>
                                     <p class="cv-subtitle">{project.role} · {project.meta}</p>
                                 </div>
                                 <p class="cv-period">{project.period}</p>
@@ -398,6 +408,20 @@ const organizations = [
     .cv-points { list-style: disc; margin: 0.8rem 0 0; padding-left: 1.25rem; }
     .cv-points li + li { margin-top: 0.45rem; }
     .cv-points li::marker { color: var(--e-muted); }
+    .cv-project-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+    .cv-project-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.15rem 0.55rem;
+        border: 1px solid var(--e-line);
+        border-radius: 0.25rem;
+        background: var(--e-soft);
+        color: var(--e-accent);
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
     .cv-project-summary { margin-top: 0.8rem; }
     .cv-project-details { margin-top: 0.35rem; }
     .cv-project-details summary { width: fit-content; min-height: 2.75rem; padding-block: 0.45rem; color: var(--e-accent); font-size: 0.875rem; cursor: pointer; }
@@ -490,6 +514,7 @@ const organizations = [
         .cv-entry-header { gap: 1mm 3mm; break-inside: avoid; break-after: avoid; }
         .cv h3 { font-size: 11pt; break-after: avoid; }
         .cv h3 a { text-decoration: none; }
+        .cv-project-stars { background: transparent; font-size: 9pt; }
         .cv-subtitle { margin-top: 0; }
         .cv-period, .cv-writing-meta { font-size: 9pt; }
         .cv-points { margin-top: 2mm; }
