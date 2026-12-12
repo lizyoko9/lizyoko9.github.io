@@ -138,12 +138,32 @@ const toc = headings
         let frame = 0;
         let disposed = false;
 
+        const anchorOffset = () => parseFloat(getComputedStyle(headings[0]).scrollMarginTop);
+        // 仅在停在原锚点时补偿异步图表引起的位移，避免打断手动阅读。
+        let target: HTMLElement | null = null;
+        let targetY = 0;
+        const followTarget = () => {
+            target = article.querySelector<HTMLElement>('h2:target, h3:target');
+            if (target) targetY = window.scrollY + target.getBoundingClientRect().top - anchorOffset();
+        };
+        const realignTarget = () => {
+            if (!target || Math.abs(window.scrollY - targetY) > 2) return;
+            const shift = target.getBoundingClientRect().top - anchorOffset();
+            if (Math.abs(shift) <= 2) return;
+            targetY = window.scrollY + shift;
+            window.scrollTo({ top: targetY, behavior: 'instant' });
+        };
+        const onScrollEnd = () => {
+            realignTarget();
+            if (Math.abs(window.scrollY - targetY) > 2) target = null;
+        };
+
         const update = () => {
             frame = 0;
             if (disposed) return;
 
-            const header = document.getElementById('site-header');
-            const threshold = (header?.getBoundingClientRect().bottom ?? 64) + 24;
+            // 与 CSS 锚点偏移保持一致，留出亚像素取整余量。
+            const threshold = anchorOffset() + 1;
             let active = headings[0];
 
             for (const heading of headings) {
@@ -164,6 +184,15 @@ const toc = headings
                     else link.removeAttribute('aria-current');
                 }
             }
+            // 只滚动目录本身，避免 scrollIntoView 把正文拉回上方。
+            for (const link of linksByHeading.get(currentId) ?? []) {
+                const panel = link.closest<HTMLElement>('.toc-container');
+                if (!panel || panel.scrollHeight <= panel.clientHeight) continue;
+                const bounds = panel.getBoundingClientRect();
+                const item = link.getBoundingClientRect();
+                if (item.top < bounds.top) panel.scrollTop += item.top - bounds.top;
+                else if (item.bottom > bounds.bottom) panel.scrollTop += item.bottom - bounds.bottom;
+            }
         };
 
         const scheduleUpdate = () => {
@@ -174,9 +203,15 @@ const toc = headings
         window.addEventListener('resize', scheduleUpdate);
         window.addEventListener('load', scheduleUpdate);
         window.addEventListener('hashchange', scheduleUpdate);
+        window.addEventListener('hashchange', followTarget);
+        window.addEventListener('scrollend', onScrollEnd);
+        followTarget();
 
         // Fonts and asynchronously rendered diagrams can move section positions.
-        const resizeObserver = new ResizeObserver(scheduleUpdate);
+        const resizeObserver = new ResizeObserver(() => {
+            realignTarget();
+            scheduleUpdate();
+        });
         resizeObserver.observe(article);
         void document.fonts.ready.then(scheduleUpdate);
         scheduleUpdate();
@@ -189,6 +224,8 @@ const toc = headings
             window.removeEventListener('resize', scheduleUpdate);
             window.removeEventListener('load', scheduleUpdate);
             window.removeEventListener('hashchange', scheduleUpdate);
+            window.removeEventListener('hashchange', followTarget);
+            window.removeEventListener('scrollend', onScrollEnd);
         };
     }
 

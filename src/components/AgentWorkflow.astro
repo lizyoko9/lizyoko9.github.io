@@ -1,0 +1,60 @@
+---
+import { ListTree, PackageCheck } from '@lucide/astro';
+
+const fork = 'M0 50 H14 C50 50 50 1 84 1 H100 M14 50 C50 50 50 99 84 99 H100';
+---
+
+<figure class="workflow">
+    <figcaption class="sr-only">AgentHub 协作示例：把任务拆给两个 Agent，并行开发界面和接口，再汇总产物。</figcaption>
+    <div class="flow" aria-hidden="true">
+        <div class="endpoint"><ListTree size={22} />拆分任务</div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d={fork} /></svg>
+        <div class="branches">
+            <div><span>Agent A</span>开发界面</div>
+            <div><span>Agent B</span>编写接口</div>
+        </div>
+        <svg class="merge" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={fork} /></svg>
+        <div class="endpoint"><PackageCheck size={22} />汇总产物</div>
+    </div>
+</figure>
+
+<style>
+    .workflow {
+        max-width: 40rem;
+        margin-top: 1rem;
+        container-type: inline-size;
+        background: radial-gradient(circle, var(--e-line) .65px, transparent .85px) center / 14px 14px;
+    }
+    .flow {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+        align-items: center;
+        padding: .875rem clamp(0px, 6cqi - 1rem, 2rem);
+        font-size: .8125rem;
+        line-height: 1.5;
+        color: var(--e-accent);
+    }
+    .endpoint { display: grid; justify-items: center; gap: .375rem; font-weight: 700; }
+    .flow > svg { width: 100%; height: 4rem; fill: none; stroke: var(--e-accent); opacity: .65; }
+    .flow path { vector-effect: non-scaling-stroke; }
+    .merge { transform: scaleX(-1); }
+    .branches { display: grid; gap: .75rem; }
+    .branches div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 3.25rem;
+        padding-inline: .75rem;
+        background: var(--e-surface);
+        border: 1px solid var(--e-line);
+        border-left: 3px solid var(--e-gold);
+        color: var(--e-ink);
+    }
+    .branches div + div { border-left-color: var(--e-orange); }
+    .branches span { font-family: 'Sometype Mono', monospace; color: var(--e-muted); }
+    @container (min-width: 25rem) {
+        .flow { font-size: .875rem; }
+        .branches div { flex-direction: row; gap: 1rem; padding-inline: 1rem; }
+    }
+</style>

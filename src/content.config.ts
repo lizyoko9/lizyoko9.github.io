@@ -12,6 +12,8 @@ const blog = defineCollection({
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),
+    // 首页卡片可单独撰写短标题、摘要，文章、归档和订阅源仍用原文。
+    teaser: z.object({ title: z.string(), description: z.string() }).optional(),
     series: z.string().optional(),
     seriesOrder: z.number().int().positive().optional(),
   }),

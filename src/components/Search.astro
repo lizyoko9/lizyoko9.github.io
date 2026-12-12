@@ -22,17 +22,10 @@ const hintId = id + '-hint';
 </style>
 
 <script>
-    import type Fuse from 'fuse.js';
-
-    interface SearchEntry {
-        title: string;
-        description?: string;
-        body: string;
-        url: string;
-    }
+    import type { createArticleSearch, SearchEntry } from '../lib/search';
 
     // Both instances share the index and lazily loaded library, but keep separate UI state.
-    let indexPromise: Promise<Fuse<SearchEntry>> | undefined;
+    let indexPromise: Promise<ReturnType<typeof createArticleSearch>> | undefined;
     function getIndex() {
         if (!indexPromise) {
             indexPromise = Promise.all([
@@ -40,11 +33,8 @@ const hintId = id + '-hint';
                     if (!response.ok) throw new Error('Search index unavailable');
                     return await response.json() as SearchEntry[];
                 }),
-                import('fuse.js'),
-            ]).then(([entries, { default: Fuse }]) => new Fuse(entries, {
-                keys: [{ name: 'title', weight: 0.7 }, { name: 'body', weight: 0.3 }],
-                threshold: 0.4,
-            })).catch((error) => {
+                import('../lib/search'),
+            ]).then(([entries, { createArticleSearch }]) => createArticleSearch(entries)).catch((error) => {
                 indexPromise = undefined;
                 throw error;
             });
@@ -91,12 +81,12 @@ const hintId = id + '-hint';
             if (query.length < 2) { closeResults(); return; }
             showMessage('正在搜索…');
             try {
-                const fuse = await getIndex();
+                const search = await getIndex();
                 if (version !== requestVersion || !root.contains(document.activeElement)) return;
-                const matches = fuse.search(query);
+                const matches = search(query);
                 const list = document.createElement('ul');
                 list.className = 'divide-y divide-[color:var(--e-line)]';
-                for (const { item } of matches.slice(0, 6)) {
+                for (const item of matches.slice(0, 6)) {
                     const url = new URL(item.url, window.location.origin);
                     if (url.origin !== window.location.origin) continue;
                     const link = document.createElement('a');

@@ -9,6 +9,7 @@ export async function GET() {
         ...posts.map(post => ({
             title: post.data.title,
             description: post.data.description,
+            teaser: post.data.teaser,
             url: getPostUrl(post),
             body: post.body,
         })),

@@ -24,7 +24,11 @@ const links = [
             </nav>
         </div>
         <div class="footer-bottom">
-            <div class="footer-motto"><MoonPhase /><span>人生朝露 · 艺术千秋</span></div>
+            <a class="footer-motto" href="/essays/ars-longa-vita-brevis/">
+                <MoonPhase />
+                <span class="link-underline">人生朝露 · 艺术千秋</span>
+                <span class="sr-only">阅读随笔《题记》</span>
+            </a>
             <p>&copy; {year} lizyoko <span aria-hidden="true">·</span> Built with Astro</p>
         </div>
     </div>
@@ -63,7 +67,7 @@ const links = [
     .footer-brand:hover { text-decoration: underline; text-underline-offset: .3em; }
     a:focus-visible { outline: 2px solid var(--e-accent); outline-offset: 3px; }
     .footer-bottom { margin-top: 1rem; font-size: .875rem; line-height: 1.8; }
-    .footer-motto { display: flex; align-items: center; gap: .75rem; font-family: 'Songti SC', 'STSong', serif; letter-spacing: .15em; }
+    .footer-motto { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .75rem; font-family: 'Songti SC', 'STSong', serif; letter-spacing: .15em; }
     .footer-bottom p span { margin-inline: .5rem; }
     @media (min-width: 640px) { .footer-inner { padding-inline: 1.5rem; } }
     @media (min-width: 1024px) { .footer-inner { padding-inline: 2rem; } }

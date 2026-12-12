@@ -324,6 +324,13 @@ a:is(:hover, :focus-visible) > .link-underline {
 }
 .skip-link:focus { transform: translateY(0); }
 #article-content { min-width: 0; }
+#article-content :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+#article-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
 .prose table {
   display: block;
   max-width: 100%;

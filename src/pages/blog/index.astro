@@ -14,7 +14,13 @@ const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a
                 <h1 class="editorial-title">文章</h1>
                 <p class="editorial-lead">通信、AI 与工程实践的学习记录。按主题阅读，也可以从具体技术出发。</p>
             </div>
-            <p class="archive-count" role="status" aria-live="polite" aria-atomic="true" data-filter-count>共 {posts.length} 篇文章</p>
+            <div class="archive-tools">
+                <p class="archive-count" role="status" aria-live="polite" aria-atomic="true" data-filter-count>共 {posts.length} 篇文章</p>
+                <div class="archive-view" role="group" aria-label="文章列表视图" hidden>
+                    <button type="button" value="summary" aria-pressed="true">摘要</button>
+                    <button type="button" value="compact" aria-pressed="false">紧凑</button>
+                </div>
+            </div>
         </header>
 
         <nav class="archive-topics" aria-label="按主题浏览文章">
@@ -91,13 +97,35 @@ const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a
     }
     .archive-header .editorial-title { margin: 0.7rem 0 0.9rem; }
     .archive-header .editorial-lead { max-width: 40rem; }
+    .archive-tools {
+        display: grid;
+        justify-items: end;
+        gap: 0.5rem;
+    }
     .archive-count {
-        margin: 0 0 0.35rem;
         color: var(--e-muted);
         font-size: 0.875rem;
         line-height: 1.8;
         font-variant-numeric: tabular-nums;
         text-align: right;
+    }
+    .archive-view:not([hidden]) {
+        display: inline-flex;
+        border: 1px solid var(--e-line);
+        border-radius: 0.4rem;
+    }
+    .archive-view button {
+        min-height: 2.75rem;
+        padding-inline: 0.875rem;
+        border-radius: 0.35rem;
+        color: var(--e-muted);
+        font-size: 0.875rem;
+    }
+    .archive-view button:hover { color: var(--e-ink); }
+    .archive-view button[aria-pressed="true"] {
+        background: var(--e-soft);
+        color: var(--e-accent);
+        font-weight: 700;
     }
     .archive-topics {
         display: flex;
@@ -212,6 +240,24 @@ const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a
     .archive-entry-topic { color: var(--e-accent); }
     .archive-meta-separator { color: var(--e-line); }
     .archive-read-link { margin-top: 0.1rem; }
+    .is-compact .archive-entry {
+        grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0 1.5rem;
+        padding-block: 0.5rem;
+    }
+    .is-compact .archive-entry-body { display: contents; }
+    .is-compact .archive-date { padding: 0; }
+    .is-compact .archive-entry h2 { max-width: none; font-size: 1rem; }
+    .is-compact .archive-entry h2 a {
+        display: flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+    .is-compact .archive-meta { margin: 0; }
+    .is-compact .archive-description,
+    .is-compact .archive-read-link,
+    .is-compact .archive-meta > :not(.archive-entry-topic) { display: none; }
     .archive-empty {
         display: flex;
         flex-wrap: wrap;
@@ -235,6 +281,12 @@ const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a
             gap: 1rem;
             padding: 1.75rem 0 1.5rem;
         }
+        .archive-tools {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
         .archive-count { text-align: left; }
         .archive-topics { column-gap: 1.25rem; }
         .archive-entry {
@@ -243,6 +295,9 @@ const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a
             padding: 1.5rem 0;
         }
         .archive-date { padding: 0; }
+        .is-compact .archive-entry { grid-template-columns: minmax(0, 1fr) auto; }
+        .is-compact .archive-entry h2 { grid-column: 1 / -1; }
+        .is-compact .archive-meta { grid-area: 1 / 2; }
     }
 </style>
 
@@ -254,6 +309,27 @@ const allTags = Array.from(new Set(posts.flatMap(getPostTags))).sort((a, b) => a
         const count = root.querySelector<HTMLElement>('[data-filter-count]');
         const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
         const tagDetails = root.querySelector<HTMLDetailsElement>('[data-tag-details]');
+        const view = root.querySelector<HTMLElement>('.archive-view');
+        if (view) {
+            const buttons = view.querySelectorAll('button');
+            const preference = 'lizlog-archive-view';
+            const setView = (mode: string) => {
+                root.classList.toggle('is-compact', mode === 'compact');
+                for (const button of buttons) {
+                    button.setAttribute('aria-pressed', String(button.value === mode));
+                }
+            };
+            try {
+                if (localStorage.getItem(preference) === 'compact') setView('compact');
+            } catch {}
+            for (const button of buttons) {
+                button.addEventListener('click', () => {
+                    setView(button.value);
+                    try { localStorage.setItem(preference, button.value); } catch {}
+                });
+            }
+            view.hidden = false;
+        }
         const topics = new Set(links.filter((link) => link.dataset.filter === 'topic').map((link) => link.dataset.value ?? ''));
         const tags = new Set(cards.flatMap((card) => JSON.parse(card.dataset.tags ?? '[]') as string[]));
         let state = { topic: '', tag: '' };

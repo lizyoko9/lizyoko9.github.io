@@ -22,7 +22,9 @@ const { Content, headings } = await render(post);
 const tags = getPostTags(post);
 const allPosts = await getPublishedPosts();
 const seriesPosts = getSeriesPosts(post, allPosts);
-const navigationPosts = seriesPosts.length > 1 ? seriesPosts : allPosts;
+const hasSeries = seriesPosts.length > 1;
+const hasToc = headings.some(heading => heading.depth === 2 || heading.depth === 3);
+const navigationPosts = hasSeries ? seriesPosts : allPosts;
 const currentIndex = navigationPosts.findIndex((entry) => entry.id === post.id);
 const newerPost = currentIndex > 0 ? navigationPosts[currentIndex - 1] : undefined;
 const olderPost = currentIndex >= 0 && currentIndex < navigationPosts.length - 1 ? navigationPosts[currentIndex + 1] : undefined;
@@ -59,32 +61,38 @@ const relatedPosts = allPosts
         <article id="article-content" class="article-body prose dark:prose-invert max-w-none prose-headings:font-bold prose-img:rounded-xl prose-pre:bg-slate-900 prose-pre:border prose-pre:border-slate-700/50 relative overflow-visible">
             <header class="article-header not-prose">
                 <a href="/blog/" class="editorial-link">← 文章目录</a>
-                <p class="hud-label article-hud" aria-hidden="true">LOG {logDate} · {getPostTopic(post).title} · {readingMinutes} MIN</p>
-                <h1>{post.data.title}</h1>
-                <p class="editorial-lead">{post.data.description}</p>
-                <div class="article-dates">
-                    <span>发布于 <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time></span>
-                    <span>阅读约 {readingMinutes} 分钟</span>
+                <div class="hud-label article-hud">
+                    <span class="article-tags">
+                        {tags.map(tag => <a href={'/blog/?tag=' + encodeURIComponent(tag)}>{tag}</a>)}
+                    </span>
+                    <span><span class="sr-only">发布于 </span><time datetime={post.data.pubDate.toISOString()}>{logDate}</time></span>
+                    <span><span class="sr-only">阅读约 </span>{readingMinutes} 分钟</span>
                     {post.data.updatedDate && <span>更新于 <time datetime={post.data.updatedDate.toISOString()}>{post.data.updatedDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time></span>}
                 </div>
-                <div class="article-tags">
-                    {tags.map(tag => <a href={'/blog/?tag=' + encodeURIComponent(tag)}>{tag}</a>)}
-                </div>
+                <h1>{post.data.title}</h1>
+                <p class="editorial-lead">{post.data.description}</p>
             </header>
 
-            {headings.some(heading => heading.depth === 2 || heading.depth === 3) && (
-                <details class="mobile-toc not-prose">
-                    <summary>本文目录</summary>
-                    <div class="mt-3"><TableOfContents headings={headings} /></div>
-                </details>
-            )}
-            {seriesPosts.length > 1 && (
-                <nav class="series-reading not-prose" aria-label="系列文章">
-                    <p>{post.data.series} · 系列阅读</p>
-                    <ol>
-                        {seriesPosts.map(entry => <li><a href={getPostUrl(entry)} aria-current={entry.id === post.id ? 'page' : undefined}>{entry.data.title}</a></li>)}
-                    </ol>
-                </nav>
+            {(hasToc || hasSeries) && (
+                <div class:list={['article-guides not-prose', { 'lg:hidden': !hasSeries }]}>
+                    {hasToc && (
+                        <details class="mobile-toc" name="article-guide">
+                            <summary>本文目录</summary>
+                            <TableOfContents headings={headings} />
+                        </details>
+                    )}
+                    {hasSeries && (
+                        <details class="series-reading" name="article-guide">
+                            <summary>系列阅读 {currentIndex + 1} / {seriesPosts.length}</summary>
+                            <nav aria-label={post.data.series + ' 系列文章'}>
+                                <p>{post.data.series}</p>
+                                <ol>
+                                    {seriesPosts.map(entry => <li><a href={getPostUrl(entry)} aria-current={entry.id === post.id ? 'page' : undefined}>{entry.data.title}</a></li>)}
+                                </ol>
+                            </nav>
+                        </details>
+                    )}
+                </div>
             )}
             {post.data.heroImage && <div class="not-prose mb-8"><Image src={post.data.heroImage} alt={post.data.title} width={1020} height={510} class="w-full h-auto" /></div>}
 
@@ -94,12 +102,12 @@ const relatedPosts = allPosts
             <div class="reading-more not-prose">
                 <nav class="article-neighbors" aria-label="文章导航">
                     <div>
-                        <p>{seriesPosts.length > 1 ? '系列上一篇' : '较新一篇'}</p>
-                        {newerPost ? <a href={getPostUrl(newerPost)}>{newerPost.data.title}</a> : <span>{seriesPosts.length > 1 ? '这是系列第一篇' : '已经是最新文章'}</span>}
+                        <p>{hasSeries ? '系列上一篇' : '较新一篇'}</p>
+                        {newerPost ? <a href={getPostUrl(newerPost)}>{newerPost.data.title}</a> : <span>{hasSeries ? '这是系列第一篇' : '已经是最新文章'}</span>}
                     </div>
                     <div>
-                        <p>{seriesPosts.length > 1 ? '系列下一篇' : '较早一篇'}</p>
-                        {olderPost ? <a href={getPostUrl(olderPost)}>{olderPost.data.title}</a> : <span>{seriesPosts.length > 1 ? '这是系列最后一篇' : '已经是最早文章'}</span>}
+                        <p>{hasSeries ? '系列下一篇' : '较早一篇'}</p>
+                        {olderPost ? <a href={getPostUrl(olderPost)}>{olderPost.data.title}</a> : <span>{hasSeries ? '这是系列最后一篇' : '已经是最早文章'}</span>}
                     </div>
                 </nav>
                 {relatedPosts.length > 0 && (
@@ -122,20 +130,26 @@ const relatedPosts = allPosts
 </Layout>
 
 <style>
-    .article-layout { padding-top: .5rem; }
+    .article-layout { margin-top: -.75rem; }
     .article-body { min-width: 0; max-width: 48rem; margin-inline: auto; width: 100%; }
     .article-toc { display: none; }
-    .article-header { padding-bottom: 1.5rem; margin-bottom: 2rem; border-bottom: 1px solid var(--e-line); }
-    .article-hud { margin-top: 1rem; margin-bottom: 0; }
-    .article-header h1 { margin-block: .35rem 1rem; font-size: clamp(1.875rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.4; text-wrap: pretty; }
-    .article-dates { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.25rem; color: var(--e-muted); font-size: .875rem; }
-    .article-dates time, .editorial-meta time { font-family: 'Sometype Mono', monospace; white-space: nowrap; }
-    .article-tags { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; }
-    .article-tags a { display: inline-flex; align-items: center; min-height: 2rem; font-size: .875rem; color: var(--e-accent); text-underline-offset: .3em; }
+    .article-header { padding-bottom: 1.125rem; border-bottom: 1px solid var(--e-line); }
+    .article-hud { flex-wrap: wrap; gap: .125rem .625rem; margin: .5rem 0 0; font-size: .75rem; letter-spacing: .07em; }
+    .article-hud > span + span { display: inline-flex; align-items: center; gap: .375rem; }
+    .article-hud > span + span::before { content: ''; width: 2px; height: 2px; border-radius: 50%; background: currentColor; }
+    .article-header h1 { margin-block: .625rem .75rem; font-size: clamp(1.625rem, 3vw, 2.375rem); font-weight: 700; line-height: 1.4; text-wrap: balance; color: var(--e-ink); }
+    .article-header .editorial-lead { line-height: 1.75; }
+    .editorial-meta time { font-family: 'Sometype Mono', monospace; white-space: nowrap; }
+    .article-tags { display: flex; flex-wrap: wrap; gap: .125rem .75rem; }
+    .article-tags a { display: inline-flex; align-items: center; min-height: 1.75rem; color: var(--e-accent); text-underline-offset: .3em; }
     .article-tags a:hover { text-decoration: underline; }
-    .mobile-toc { border-block: 1px solid var(--e-line); padding-block: .5rem; margin-bottom: 2rem; }
-    .mobile-toc summary { cursor: pointer; min-height: 2.75rem; padding-block: .5rem; font-size: 1rem; font-weight: 700; }
-    .series-reading { border-left: 2px solid var(--e-line); padding-left: 1.25rem; margin-bottom: 2.5rem; }
+    .article-guides { position: relative; border-bottom: 1px solid var(--e-line); padding-block: .5rem; margin-bottom: 1.5rem; }
+    .article-guides summary { cursor: pointer; width: fit-content; min-height: 2.75rem; padding-block: .5rem; color: var(--e-accent); font-size: .9375rem; font-weight: 700; }
+    /* 并排的入口各自展开后都使用正文全宽。 */
+    @media (min-width: 19rem) and (max-width: 1023px) {
+        .mobile-toc + .series-reading summary { position: absolute; top: .5rem; right: 0; font-size: .875rem; }
+    }
+    .series-reading nav { border-left: 2px solid var(--e-line); padding-left: 1.25rem; margin-block: .75rem; }
     .series-reading p { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
     .series-reading a { display: block; padding-block: .5rem; font-size: .9375rem; line-height: 1.7; color: var(--e-muted); }
     .series-reading a[aria-current="page"] { font-weight: 700; color: var(--e-accent); }
@@ -154,7 +168,7 @@ const relatedPosts = allPosts
     .related-writing li p { font-size: .9375rem; color: var(--e-muted); line-height: 1.8; margin-top: .5rem; }
     @media (min-width: 640px) { .article-neighbors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
     @media (min-width: 1024px) {
-        .article-layout { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 3rem; padding-top: 1.5rem; }
+        .article-layout { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 3rem; margin-top: .75rem; }
         .article-toc { display: block; }
         .mobile-toc { display: none; }
         .article-body { margin-inline: 0; }
@@ -162,55 +176,57 @@ const relatedPosts = allPosts
 </style>
 
 <style is:global>
+    #article-content > blockquote {
+        padding: .875rem 1rem;
+        border-radius: 0;
+        background: var(--e-surface);
+        border-left: 3px solid var(--e-gold);
+        color: var(--e-ink);
+        margin-block: 1.625rem;
+    }
+    #article-content > blockquote > :first-child { margin-top: 0; }
+    #article-content > blockquote > :last-child { margin-bottom: 0; }
+    #article-content > blockquote p::before, #article-content > blockquote p::after { content: none; }
+    @media (max-width: 639px) {
+        #article-content { font-size: 1.0625rem; }
+        #article-content > h2 { font-size: 1.4375rem; margin-block: 1.625rem .75rem; }
+        #article-content > p { margin-block: .75rem; }
+    }
     .code-block-wrapper {
-        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        margin-block: 1.5rem;
+        background: #172435;
         border-radius: 0.75rem;
         overflow: hidden;
     }
+    .code-block-wrapper > pre {
+        grid-area: 2 / 1 / 3 / -1;
+        min-width: 0;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
     .code-block-wrapper::before {
         content: attr(data-lang);
-        position: absolute;
-        top: 0;
-        left: 0;
-        padding: 0.2rem 0.75rem;
-        font-size: 0.7rem;
+        padding-inline: 1rem;
+        font-family: 'Sometype Mono', monospace;
+        font-size: .75rem;
         font-weight: 500;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.45);
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 0 0 0.5rem 0;
-        z-index: 1;
-        pointer-events: none;
+        color: #b5bfcd;
     }
     .copy-btn {
-        position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
-        padding: 0.35rem;
-        border-radius: 0.4rem;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.06);
-        color: rgba(255, 255, 255, 0.45);
-        cursor: pointer;
-        opacity: 1;
+        display: grid;
+        place-items: center;
+        color: #b5bfcd;
         min-width: 2.75rem;
         min-height: 2.75rem;
-        transition: all 0.2s ease;
-        line-height: 1;
-        z-index: 2;
     }
-    @media (hover: hover) and (pointer: fine) {
-        .copy-btn { opacity: 0; }
-        .code-block-wrapper:hover .copy-btn,
-        .code-block-wrapper:focus-within .copy-btn { opacity: 1; }
-    }
-    .copy-btn:focus-visible { outline: 2px solid #b6c8e1; outline-offset: 2px; }
-    .copy-btn:hover {
-        background: rgba(255, 255, 255, 0.15);
-        color: rgba(255, 255, 255, 0.9);
-        border-color: rgba(255, 255, 255, 0.25);
-    }
+    .code-block-wrapper :is(pre, .copy-btn):focus-visible { outline: 2px solid #b6c8e1; outline-offset: -3px; }
+    .copy-btn:hover { background: #2b3f58; color: white; }
 </style>
 
 <script>
@@ -248,17 +264,11 @@ const relatedPosts = allPosts
     copyStatus.setAttribute('role', 'status');
     article?.appendChild(copyStatus);
 
-    document.querySelectorAll('article pre').forEach((pre) => {
+    document.querySelectorAll<HTMLPreElement>('article pre.astro-code').forEach((pre) => {
         const wrapper = document.createElement('div');
         wrapper.className = 'code-block-wrapper';
-
-        // 尝试识别语言
-        const codeEl = pre.querySelector('code');
-        const classList = codeEl?.className || '';
-        const langMatch = classList.match(/language-(\w+)/);
-        if (langMatch) {
-            wrapper.setAttribute('data-lang', langMatch[1]);
-        }
+        const language = pre.dataset.language ?? 'text';
+        wrapper.dataset.lang = language === 'py' ? 'python' : language === 'plaintext' ? 'text' : language;
 
         pre.parentNode!.insertBefore(wrapper, pre);
         wrapper.appendChild(pre);
@@ -279,18 +289,17 @@ const relatedPosts = allPosts
                 return;
             }
             btn.setAttribute('aria-label', '已复制代码');
+            btn.removeAttribute('title');
             copyStatus.textContent = '代码已复制。';
             btn.innerHTML = checkIcon;
             btn.style.color = '#4ade80';
-            btn.style.borderColor = 'rgba(74, 222, 128, 0.3)';
             setTimeout(() => {
                 btn.innerHTML = copyIcon;
                 btn.setAttribute('aria-label', '复制代码');
                 btn.style.color = '';
-                btn.style.borderColor = '';
             }, 1500);
         });
-        wrapper.appendChild(btn);
+        wrapper.prepend(btn);
     });
 </script>
 
