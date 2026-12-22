@@ -162,7 +162,8 @@ const isActive = (href: string) => href === '/' ? home : path.startsWith(href);
         if (search.open) search.querySelector('input')?.focus();
     });
     search.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
+        if (search.open && event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
+            event.preventDefault();
             search.open = false;
             summary.focus();
         }
