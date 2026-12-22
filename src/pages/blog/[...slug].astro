@@ -51,17 +51,11 @@ const relatedPosts = allPosts
     <!-- 阅读进度条 -->
     <div id="reading-progress" class="reading-progress" style="width: 0%"></div>
 
-    <div class="article-layout editorial editorial-shell">
-        <aside class="article-toc">
-            <div class="sticky top-24">
-                <p class="editorial-kicker mb-3">本文目录</p>
-                <TableOfContents headings={headings} />
-            </div>
-        </aside>
-        <article id="article-content" class="article-body prose dark:prose-invert max-w-none prose-headings:font-bold prose-img:rounded-xl prose-pre:bg-slate-900 prose-pre:border prose-pre:border-slate-700/50 relative overflow-visible">
-            <header class="article-header not-prose">
-                <a href="/blog/" class="editorial-link">← 文章目录</a>
-                <div class="hud-label article-hud">
+    <article class:list={['article-layout editorial editorial-shell', { 'with-toc': hasToc }]}>
+        <header class="article-header">
+            <div class="article-overview">
+                <a href="/blog/" class="editorial-link"><span aria-hidden="true">←</span> 文章目录</a>
+                <div class="article-metadata">
                     <span class="article-tags">
                         {tags.map(tag => <a href={'/blog/?tag=' + encodeURIComponent(tag)}>{tag}</a>)}
                     </span>
@@ -69,10 +63,19 @@ const relatedPosts = allPosts
                     <span><span class="sr-only">阅读约 </span>{readingMinutes} 分钟</span>
                     {post.data.updatedDate && <span>更新于 <time datetime={post.data.updatedDate.toISOString()}>{post.data.updatedDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time></span>}
                 </div>
-                <h1>{post.data.title}</h1>
-                <p class="editorial-lead">{post.data.description}</p>
-            </header>
-
+            </div>
+            <h1>{post.data.title}</h1>
+            <p class="editorial-lead">{post.data.description}</p>
+        </header>
+        {hasToc && (
+            <aside class="article-toc">
+                <div class="toc-sticky">
+                    <p>本文目录</p>
+                    <TableOfContents headings={headings} />
+                </div>
+            </aside>
+        )}
+        <div id="article-content" class="article-body prose max-w-none prose-headings:font-bold relative overflow-visible">
             {(hasToc || hasSeries) && (
                 <div class:list={['article-guides not-prose', { 'lg:hidden': !hasSeries }]}>
                     {hasToc && (
@@ -125,26 +128,43 @@ const relatedPosts = allPosts
                     </section>
                 )}
             </div>
-        </article>
-    </div>
+        </div>
+    </article>
 </Layout>
 
 <style>
-    .article-layout { margin-top: -.75rem; }
-    .article-body { min-width: 0; max-width: 48rem; margin-inline: auto; width: 100%; }
+    .article-layout { margin-top: -.75rem; max-width: 48rem; }
+    .article-body { min-width: 0; width: 100%; }
     .article-toc { display: none; }
-    .article-header { padding-bottom: 1.125rem; border-bottom: 1px solid var(--e-line); }
-    .article-hud { flex-wrap: wrap; gap: .125rem .625rem; margin: .5rem 0 0; font-size: .75rem; letter-spacing: .07em; }
-    .article-hud > span + span { display: inline-flex; align-items: center; gap: .375rem; }
-    .article-hud > span + span::before { content: ''; width: 2px; height: 2px; border-radius: 50%; background: currentColor; }
-    .article-header h1 { margin-block: .625rem .75rem; font-size: clamp(1.625rem, 3vw, 2.375rem); font-weight: 700; line-height: 1.4; text-wrap: balance; color: var(--e-ink); }
-    .article-header .editorial-lead { line-height: 1.75; }
-    .editorial-meta time { font-family: 'Sometype Mono', monospace; white-space: nowrap; }
-    .article-tags { display: flex; flex-wrap: wrap; gap: .125rem .75rem; }
-    .article-tags a { display: inline-flex; align-items: center; min-height: 1.75rem; color: var(--e-accent); text-underline-offset: .3em; }
-    .article-tags a:hover { text-decoration: underline; }
-    .article-guides { position: relative; border-bottom: 1px solid var(--e-line); padding-block: .5rem; margin-bottom: 1.5rem; }
-    .article-guides summary { cursor: pointer; width: fit-content; min-height: 2.75rem; padding-block: .5rem; color: var(--e-accent); font-size: .9375rem; font-weight: 700; }
+    .article-header { padding-bottom: clamp(1.25rem, 2.5vw, 2rem); border-bottom: 1px solid var(--e-line); }
+    .article-overview { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .125rem 1.25rem; }
+    .article-overview .editorial-link { font-weight: 500; color: var(--e-ink); }
+    .article-overview .editorial-link span { color: var(--e-accent); font-size: 1.25rem; }
+    .article-metadata {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .2rem .625rem;
+        min-width: 0;
+        color: var(--e-muted);
+        font: 500 clamp(.75rem, 1.3vw, .875rem)/1.55 var(--font-mono);
+    }
+    .article-metadata > span + span { display: inline-flex; align-items: center; gap: .5rem; }
+    .article-metadata > span + span::before { content: '/'; }
+    .article-header h1 {
+        margin-block: clamp(.875rem, 2vw, 1.5rem) 1rem;
+        font: 700 clamp(1.625rem, 4vw, 2.75rem)/1.35 var(--font-serif);
+        text-wrap: balance;
+        word-break: normal;
+    }
+    .article-header .editorial-lead { max-width: 48em; line-height: 1.8; font-size: clamp(1rem, 1.8vw, 1.1875rem); }
+    .editorial-meta time { font-family: var(--font-mono); white-space: nowrap; }
+    .article-tags { display: flex; flex-wrap: wrap; gap: .125rem .75rem; overflow-wrap: anywhere; min-width: 0; }
+    .article-tags a { display: inline-flex; align-items: center; min-height: 2rem; text-underline-offset: .3em; }
+    .article-tags a:hover { color: var(--e-accent); text-decoration: underline; }
+    .article-guides { position: relative; border-bottom: 1px solid var(--e-line); padding-block: .5rem; margin-bottom: 1.25rem; }
+    .article-guides summary { cursor: pointer; width: fit-content; min-height: 2.75rem; padding-block: .5rem; color: var(--e-ink); font-size: .9375rem; font-weight: 600; }
+    .article-guides summary:hover, .article-guides details[open] summary, .article-guides summary::marker { color: var(--e-accent); }
     /* 并排的入口各自展开后都使用正文全宽。 */
     @media (min-width: 19rem) and (max-width: 1023px) {
         .mobile-toc + .series-reading summary { position: absolute; top: .5rem; right: 0; font-size: .875rem; }
@@ -161,28 +181,36 @@ const relatedPosts = allPosts
     .reading-more a:hover { color: var(--e-accent); }
     .related-writing { margin-top: 2.5rem; }
     .related-heading { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-    .related-heading h2 { font-size: 1.25rem; font-weight: 700; }
+    .related-heading h2 { font: 700 1.45rem/1.45 var(--font-serif); }
     .related-writing li { padding-block: 1.25rem; border-top: 1px solid var(--e-line); }
     .related-writing .editorial-meta { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
-    .related-writing h3 { font-size: 1.125rem; line-height: 1.6; font-weight: 700; margin-top: .5rem; }
+    .related-writing h3 { font: 700 1.25rem/1.5 var(--font-serif); margin-top: .5rem; }
     .related-writing li p { font-size: .9375rem; color: var(--e-muted); line-height: 1.8; margin-top: .5rem; }
     @media (min-width: 640px) { .article-neighbors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
     @media (min-width: 1024px) {
-        .article-layout { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 3rem; margin-top: .75rem; }
-        .article-toc { display: block; }
+        .article-layout.with-toc { display: grid; max-width: 68rem; grid-template-columns: minmax(0, 1fr) 23%; column-gap: 6%; }
+        .article-header { grid-column: 1 / -1; }
+        .article-toc { display: block; grid-area: 2 / 2; padding-top: 1.75rem; min-width: 0; }
+        .toc-sticky { position: sticky; top: calc(var(--header-height) + 1.5rem); }
+        .toc-sticky p { font-size: .9375rem; font-weight: 600; margin: 0 0 .75rem 1rem; }
         .mobile-toc { display: none; }
-        .article-body { margin-inline: 0; }
+        .article-body { padding-top: 1.75rem; }
+        .article-guides { padding-top: 0; }
     }
 </style>
 
 <style is:global>
+    @media (min-width: 1024px) {
+        #article-content > :first-child, #article-content > .article-guides + :is(p, h2, blockquote, ul, ol) { margin-top: 0; }
+    }
     #article-content > blockquote {
-        padding: .875rem 1rem;
+        padding: 0 0 0 1em;
         border-radius: 0;
-        background: var(--e-surface);
-        border-left: 3px solid var(--e-gold);
+        background: transparent;
+        border-left: 2px solid var(--e-accent);
         color: var(--e-ink);
-        margin-block: 1.625rem;
+        margin-block: 1.5rem;
+        text-wrap: pretty;
     }
     #article-content > blockquote > :first-child { margin-top: 0; }
     #article-content > blockquote > :last-child { margin-bottom: 0; }
@@ -197,8 +225,7 @@ const relatedPosts = allPosts
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         margin-block: 1.5rem;
-        background: #172435;
-        border-radius: 0.75rem;
+        background: var(--e-soft);
         overflow: hidden;
     }
     .code-block-wrapper > pre {
@@ -208,25 +235,34 @@ const relatedPosts = allPosts
         border-radius: 0;
         box-shadow: none;
     }
+    /* Shiki writes the syntax colors inline. Keep them, but use the page's code surface. */
+    #article-content pre.astro-code {
+        background-color: var(--e-soft) !important;
+        font-family: var(--font-mono);
+    }
+    .dark #article-content :is(pre.astro-code, pre.astro-code span) {
+        color: var(--shiki-dark, inherit) !important;
+    }
+    #article-content pre.astro-code code { color: inherit; }
     .code-block-wrapper::before {
         content: attr(data-lang);
         padding-inline: 1rem;
-        font-family: 'Sometype Mono', monospace;
+        font-family: var(--font-mono);
         font-size: .75rem;
         font-weight: 500;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: #b5bfcd;
+        color: var(--e-muted);
     }
     .copy-btn {
         display: grid;
         place-items: center;
-        color: #b5bfcd;
+        color: var(--e-muted);
         min-width: 2.75rem;
         min-height: 2.75rem;
     }
-    .code-block-wrapper :is(pre, .copy-btn):focus-visible { outline: 2px solid #b6c8e1; outline-offset: -3px; }
-    .copy-btn:hover { background: #2b3f58; color: white; }
+    .code-block-wrapper :is(pre, .copy-btn):focus-visible { outline: 2px solid var(--e-accent); outline-offset: -3px; }
+    .copy-btn:hover { color: var(--e-accent); }
 </style>
 
 <script>
@@ -292,7 +328,7 @@ const relatedPosts = allPosts
             btn.removeAttribute('title');
             copyStatus.textContent = '代码已复制。';
             btn.innerHTML = checkIcon;
-            btn.style.color = '#4ade80';
+            btn.style.color = 'var(--e-accent)';
             setTimeout(() => {
                 btn.innerHTML = copyIcon;
                 btn.setAttribute('aria-label', '复制代码');

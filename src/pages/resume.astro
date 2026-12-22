@@ -1,7 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import BrandStripe from '../components/BrandStripe.astro';
-import StarField from '../components/StarField.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { BookOpenText, Code, Mail, Printer } from '@lucide/astro';
 
@@ -19,8 +17,7 @@ const contactLinks = [
 ];
 
 const sections = [
-    { id: 'education', title: '教育经历' },
-    { id: 'experience', title: '工作经历' },
+    { id: 'education', title: '教育与工作' },
     { id: 'projects', title: '项目经历' },
     { id: 'skills', title: '技术栈' },
     { id: 'organizations', title: '组织经历' },
@@ -50,31 +47,27 @@ const skillGroups = [
     },
 ];
 
-const education = [
+const timeline = [
     {
-        school: '北京邮电大学',
-        major: '信息与通信工程 · 硕士',
+        title: '北京邮电大学',
+        subtitle: '信息与通信工程 · 硕士 · 北京',
         period: '2025.09 - 至今',
-        location: '北京',
     },
     {
-        school: '北京邮电大学',
-        major: '通信工程+AI · 本科',
-        period: '2019.08 - 2023.06',
-        location: '北京',
-    },
-];
-
-const workExperience = [
-    {
-        company: '叠拓信息技术（北京）有限公司成都分公司',
-        role: '5G RAN 协议栈开发',
+        id: 'experience',
+        title: '5G RAN 协议栈开发',
+        subtitle: '叠拓信息技术（北京）有限公司成都分公司',
         period: '2023.07 - 2025.07',
         points: [
             '主要负责 L2 MAC 部分开发，参与 RedCap UE、SU-MIMO 8 Layers 等 3GPP Feature 的开发工作。',
             '围绕资源分配、调度等流程做实现与优化，参与无线接入网协议栈工程化交付。',
             '使用 Golang 开发基于 O-RAN 架构的 rAPP，在非实时 RIC 上收集接口数据，并基于历史数据调整链路自适应参数，用于降低信道 BLER、提升下行链路吞吐表现。',
         ],
+    },
+    {
+        title: '北京邮电大学',
+        subtitle: '通信工程+AI · 本科 · 北京',
+        period: '2019.08 - 2023.06',
     },
 ];
 
@@ -125,38 +118,35 @@ const organizations = [
 <Layout title="Lizyoko 简历 | Lizlog" description="Lizyoko 的教育、工作与项目经历、技术方向及文章选读。" wide>
     <div id="resume-document" class="editorial editorial-shell cv">
         <header class="cv-header">
-            <div class="e-sky cv-sky" aria-hidden="true"><StarField seed={23} count={70} glints={3} /></div>
-            <BrandStripe />
-            <h1 class="editorial-title">Lizyoko</h1>
-            <p class="editorial-lead cv-introduction">
-                信息与通信工程+AI方向，曾参与 5G RAN L2 MAC 协议栈与 O-RAN rAPP 开发。当前关注垂直领域 RAG、多 Agent 协作平台，以及 AI 系统相关的工程实践与技术写作。
-            </p>
-            <div class="cv-header-bottom">
-                <ul class="cv-contacts" aria-label="联系方式">
-                    {contactLinks.map((link) => (
-                        <li>
-                            <a href={link.href} class="editorial-link" aria-label={link.label + '：' + link.text}
-                                target={link.href.startsWith('http') ? '_blank' : undefined}
-                                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
-                                {link.label === 'GitHub' && <Code size={16} aria-hidden="true" />}
-                                {link.label === 'Email' && <Mail size={16} aria-hidden="true" />}
-                                {link.label === 'Blog' && <BookOpenText size={16} aria-hidden="true" />}
-                                <span>{link.text}</span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
+            <div class="cv-heading">
+                <h1>Lizyoko</h1>
                 <button type="button" class="cv-print-button" data-cv-print>
                     <Printer size={16} aria-hidden="true" />
                     <span data-cv-print-label>打印 / 保存 PDF</span>
                 </button>
             </div>
+            <p class="editorial-lead cv-introduction">
+                曾参与 5G RAN L2 MAC 协议栈与 O-RAN rAPP 开发。当前关注垂直领域 RAG、多 Agent 协作平台，以及 AI 系统相关的工程实践与技术写作。
+            </p>
+            <ul class="cv-contacts" aria-label="联系方式">
+                {contactLinks.map((link) => (
+                    <li>
+                        <a href={link.href} class="editorial-link" aria-label={link.label + '：' + link.text}
+                            target={link.href.startsWith('http') ? '_blank' : undefined}
+                            rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                            {link.label === 'GitHub' && <Code size={16} aria-hidden="true" />}
+                            {link.label === 'Email' && <Mail size={16} aria-hidden="true" />}
+                            {link.label === 'Blog' && <BookOpenText size={16} aria-hidden="true" />}
+                            <span>{link.text}</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
             <p class="cv-print-status" data-cv-print-status role="status"></p>
         </header>
 
         <div class="cv-layout">
             <nav class="cv-nav" aria-label="简历章节">
-                <p class="editorial-kicker">目录</p>
                 <ol>
                     {sections.map((section) => (
                         <li><a href={'#' + section.id}>{section.title}</a></li>
@@ -166,42 +156,26 @@ const organizations = [
 
             <div class="cv-content">
                 <section id="education" class="cv-section" aria-labelledby="education-title">
-                    <p class="hud-label" aria-hidden="true">SEC 01 · Education</p>
-                    <h2 id="education-title" class="editorial-section-title">教育经历</h2>
-                    {education.map((item) => (
-                        <article class="cv-entry cv-education">
-                            <div class="cv-entry-header">
-                                <div>
-                                    <h3>{item.school}</h3>
-                                    <p class="cv-subtitle">{item.major} · {item.location}</p>
+                    <h2 id="education-title" class="editorial-section-title">教育与工作</h2>
+                    <ol class="cv-timeline">
+                        {timeline.map((item) => (
+                            <li id={item.id} class="cv-milestone">
+                                <div class="cv-entry-header">
+                                    <h3>{item.title}</h3>
+                                    <p class="cv-period">{item.period}</p>
                                 </div>
-                                <p class="cv-period">{item.period}</p>
-                            </div>
-                        </article>
-                    ))}
-                </section>
-
-                <section id="experience" class="cv-section" aria-labelledby="experience-title">
-                    <p class="hud-label" aria-hidden="true">SEC 02 · Experience</p>
-                    <h2 id="experience-title" class="editorial-section-title">工作经历</h2>
-                    {workExperience.map((item) => (
-                        <article class="cv-entry">
-                            <div class="cv-entry-header">
-                                <div>
-                                    <h3>{item.role}</h3>
-                                    <p class="cv-subtitle">{item.company}</p>
-                                </div>
-                                <p class="cv-period">{item.period}</p>
-                            </div>
-                            <ul class="cv-points">
-                                {item.points.map((point) => <li>{point}</li>)}
-                            </ul>
-                        </article>
-                    ))}
+                                <p class="cv-subtitle">{item.subtitle}</p>
+                                {item.points && (
+                                    <ul class="cv-points">
+                                        {item.points.map((point) => <li>{point}</li>)}
+                                    </ul>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
                 </section>
 
                 <section id="projects" class="cv-section" aria-labelledby="projects-title">
-                    <p class="hud-label" aria-hidden="true">SEC 03 · Projects</p>
                     <h2 id="projects-title" class="editorial-section-title">项目经历</h2>
                     {projects.map((project) => (
                         <article class="cv-entry">
@@ -224,7 +198,7 @@ const organizations = [
                                 <p class="cv-period">{project.period}</p>
                             </div>
                             <p class="cv-project-summary">{project.points[0]}</p>
-                            <details class="cv-project-details" data-cv-details open>
+                            <details class="cv-project-details" data-cv-details>
                                 <summary>技术与实现</summary>
                                 <div class="cv-details-content">
                                     <p class="cv-stack"><span>技术栈：</span>{project.stack.join(' · ')}</p>
@@ -240,7 +214,6 @@ const organizations = [
                 </section>
 
                 <section id="skills" class="cv-section" aria-labelledby="skills-title">
-                    <p class="hud-label" aria-hidden="true">SEC 04 · Stack</p>
                     <h2 id="skills-title" class="editorial-section-title">技术栈</h2>
                     <dl class="cv-skills">
                         {skillGroups.map((group) => (
@@ -253,7 +226,6 @@ const organizations = [
                 </section>
 
                 <section id="organizations" class="cv-section" aria-labelledby="organizations-title">
-                    <p class="hud-label" aria-hidden="true">SEC 05 · Crew</p>
                     <h2 id="organizations-title" class="editorial-section-title">组织经历</h2>
                     {organizations.map((org) => (
                         <article class="cv-entry">
@@ -267,7 +239,6 @@ const organizations = [
                 </section>
 
                 <section id="writing" class="cv-section" aria-labelledby="writing-title">
-                    <p class="hud-label" aria-hidden="true">SEC 06 · Logbook</p>
                     <div class="cv-section-header">
                         <h2 id="writing-title" class="editorial-section-title">文章选读</h2>
                         <a href="/blog/" class="editorial-link cv-all-writing">全部文章</a>
@@ -277,7 +248,7 @@ const organizations = [
                             <li>
                                 <div class="cv-writing-meta">
                                     <time datetime={post.data.pubDate.toISOString()}>
-                                        {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                        {post.data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}
                                     </time>
                                     {post.data.featured && <span class="cv-featured">精选</span>}
                                     <span>{(post.data.tags.length ? post.data.tags : [post.id.split('/')[0]]).slice(0, 2).join(' / ')}</span>
@@ -348,29 +319,35 @@ const organizations = [
 
 <style>
     .cv {
+        --cv-offset: var(--header-height);
         color: var(--e-ink);
         font-size: 1rem;
         line-height: 1.85;
         overflow-wrap: anywhere;
     }
 
-    .cv-header {
-        position: relative;
-        isolation: isolate;
-        padding-block: 1.8rem 2rem;
-        border-bottom: 1px solid var(--e-line);
+    .cv-heading {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
     }
-
-    .cv-header h1 { margin-block: 0.6rem 1rem; }
-    /* 简历的星空更稀、更低调，在标题区下边线前完全淡出。 */
-    .cv-sky { bottom: 0; opacity: .75; }
-    .cv-section .hud-label { margin-bottom: .2rem; }
-    .cv-introduction { max-width: 46rem; }
-    .cv-header-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 2rem; margin-top: 1.2rem; }
-    .cv-contacts { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; list-style: none; margin: 0; padding: 0; }
-    .cv-contacts a { color: var(--e-ink); font-weight: 500; }
-    .cv-contacts a:hover { color: var(--e-accent); }
-    .cv-contacts :global(svg) { flex: none; color: var(--e-muted); }
+    .cv-header h1 {
+        font: italic 700 clamp(2.5rem, 6.6vw, 4.625rem)/1.05 var(--font-latin);
+        letter-spacing: -.055em;
+    }
+    .cv-introduction { max-width: 48rem; margin-top: 1.1rem; }
+    .cv-contacts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.5rem;
+        list-style: none;
+        margin: .6rem 0 1rem;
+        padding: 0;
+    }
+    .cv-contacts a { font-family: var(--font-mono); font-weight: 500; }
+    .cv-contacts :global(svg) { flex: none; }
 
     .cv-print-button {
         display: inline-flex;
@@ -378,25 +355,41 @@ const organizations = [
         justify-content: center;
         gap: 0.5rem;
         min-height: 2.75rem;
-        padding: 0.4rem 0.8rem;
-        border: 1px solid var(--e-line);
-        border-radius: 0.25rem;
-        color: var(--e-muted);
+        border-bottom: 1px solid var(--e-accent);
+        color: var(--e-ink);
         background: transparent;
         font: inherit;
         font-size: 0.875rem;
         cursor: pointer;
     }
 
-    .cv-print-button:hover { border-color: var(--e-muted); color: var(--e-ink); }
+    .cv-print-button:hover { color: var(--e-accent); }
     .cv-print-button:disabled { cursor: wait; opacity: 0.7; }
     .cv-print-status:empty { display: none; }
     .cv-print-status { margin-top: 0.5rem; color: var(--e-muted); font-size: 0.875rem; }
 
-    .cv-nav { margin-block: 1.4rem 0.8rem; }
-    .cv-nav ol { display: flex; flex-wrap: wrap; gap: 0 1.4rem; list-style: none; padding: 0; margin-top: 0.5rem; }
-    .cv-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.875rem; color: var(--e-muted); }
-    .cv-nav a:hover { color: var(--e-accent); }
+    .cv-nav {
+        background: var(--e-paper);
+        border-top: 1px solid var(--e-line);
+        border-bottom: 1.5px solid currentColor;
+    }
+    .cv-nav ol {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .cv-nav a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        font-size: .875rem;
+        color: var(--e-muted);
+    }
+    .cv-nav a:hover { color: var(--e-accent); text-decoration: underline; text-underline-offset: .3em; }
     .cv a:focus-visible, .cv button:focus-visible, .cv summary:focus-visible {
         outline: 2px solid var(--e-accent);
         outline-offset: 4px;
@@ -404,58 +397,106 @@ const organizations = [
     }
 
     .cv-content { min-width: 0; }
-    .cv-section { padding-block: 2rem; border-bottom: 1px solid var(--e-line); scroll-margin-top: 6rem; }
+    .cv-section {
+        padding-block: clamp(1.3rem, 2.8vw, 2rem);
+        border-bottom: 1px solid var(--e-line);
+        scroll-margin-top: var(--cv-offset);
+    }
     .cv-section:last-child { border-bottom: 0; }
-    .cv-section h2 { margin: 0 0 1.4rem; }
+    .cv-section h2 {
+        margin: 0 0 1rem;
+        color: var(--e-accent);
+        font: 700 clamp(1.125rem, 2.5vw, 1.625rem)/1.4 var(--font-serif);
+    }
     .cv-section-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1.4rem; }
     .cv-section-header h2 { margin-bottom: 0; }
-    .cv-entry + .cv-entry { margin-top: 1.9rem; }
+    .cv-entry + .cv-entry { margin-top: 1.6rem; }
     .cv-entry-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
-    .cv-entry-header > div { flex: 1 1 22rem; }
-    .cv h3 { color: var(--e-ink); font-size: 1.0625rem; font-weight: 700; line-height: 1.65; }
+    .cv-entry-header > div { min-width: 0; }
+    .cv h3 { color: var(--e-ink); font-size: clamp(1rem, 1.9vw, 1.25rem); font-weight: 600; line-height: 1.5; }
     .cv h3 a { text-decoration: underline; text-decoration-color: var(--e-line); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
     .cv h3 a:hover { color: var(--e-accent); text-decoration-color: currentColor; }
     .cv-subtitle { margin-top: 0.25rem; color: var(--e-muted); }
-    .cv-period { flex: 0 0 auto; white-space: nowrap; font-family: 'Sometype Mono', monospace; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--e-muted); }
+    .cv-period { flex: 0 0 auto; white-space: nowrap; font: 500 .875rem/1.6 var(--font-mono); color: var(--e-muted); }
     .cv-points { list-style: disc; margin: 0.8rem 0 0; padding-left: 1.25rem; }
     .cv-points li + li { margin-top: 0.45rem; }
     .cv-points li::marker { color: var(--e-muted); }
+    .cv-timeline { list-style: none; margin: 0; padding: 0; }
+    .cv-milestone {
+        position: relative;
+        padding-left: clamp(1.15rem, 2.5vw, 1.75rem);
+        scroll-margin-top: calc(var(--cv-offset) + 1.25rem);
+    }
+    .cv-milestone .cv-period { min-width: 17ch; }
+    .cv-milestone:not(:last-child) { padding-bottom: 1.65rem; }
+    .cv-milestone:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        top: .82em;
+        bottom: -.82em;
+        left: .25rem;
+        border-left: 1px solid var(--e-line);
+    }
+    .cv-milestone::after {
+        content: '';
+        position: absolute;
+        top: .82em;
+        left: .25rem;
+        transform: translate(-50%, -50%);
+        border: .25rem solid var(--e-accent);
+        border-radius: 50%;
+    }
     .cv-project-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
     .cv-project-stars {
         display: inline-flex;
         align-items: center;
         gap: 0.3rem;
-        padding: 0.15rem 0.55rem;
-        border: 1px solid var(--e-line);
-        border-radius: 0.25rem;
-        background: var(--e-soft);
         color: var(--e-accent);
+        font-family: var(--font-mono);
         font-size: 0.8125rem;
         line-height: 1.5;
         white-space: nowrap;
     }
     .cv-project-summary { margin-top: 0.8rem; }
     .cv-project-details { margin-top: 0.35rem; }
-    .cv-project-details summary { width: fit-content; min-height: 2.75rem; padding-block: 0.45rem; color: var(--e-accent); font-size: 0.875rem; cursor: pointer; }
+    .cv-project-details summary { display: list-item; list-style: revert; width: fit-content; min-height: 2.75rem; padding-block: 0.45rem; color: var(--e-accent); font-size: 0.875rem; cursor: pointer; }
     .cv-stack { margin-top: 0.2rem; color: var(--e-muted); font-size: 0.9375rem; }
     .cv-stack > span { font-weight: 600; }
     .cv-skills { margin: 0; }
     .cv-skill-row { padding-block: 0.65rem; }
+    .cv-skill-row:first-child { padding-top: 0; }
+    .cv-skill-row:last-child { padding-bottom: 0; }
     .cv-skill-row + .cv-skill-row { border-top: 1px solid var(--e-line); }
     .cv-skill-row dt { margin-bottom: 0.25rem; font-size: 0.9375rem; font-weight: 600; }
     .cv-skill-row dd { color: var(--e-muted); margin: 0; }
     .cv-writing { list-style: none; margin: 0; padding: 0; }
     .cv-writing li + li { margin-top: 1.5rem; }
-    .cv-writing-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; color: var(--e-muted); font-size: 0.875rem; }
+    .cv-writing-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; color: var(--e-muted); font: 500 .875rem/1.6 var(--font-mono); }
     .cv-writing h3 { margin-top: 0.35rem; }
     .cv-featured { color: var(--e-accent); }
 
-    @media (min-width: 960px) {
-        .cv-header { padding-block: 2.4rem; }
-        .cv-layout { display: flex; align-items: flex-start; gap: 3rem; }
-        .cv-nav { position: sticky; top: 6rem; flex: 0 0 9rem; margin-block: 2rem; }
-        .cv-nav ol { display: block; margin-top: 0.8rem; }
-        .cv-content { flex: 1 1 auto; }
+    @media screen and (max-width: 23rem) {
+        .cv-nav ol { justify-content: center; }
+        .cv-nav li { width: 33.333%; }
+    }
+    @media screen and (max-width: 30rem) {
+        .cv-milestone .cv-entry-header { display: block; }
+        .cv-milestone .cv-period { margin-top: .25rem; }
+    }
+    @media screen and (min-width: 44rem) {
+        .cv { --cv-offset: calc(var(--header-height) + 3rem); }
+        .cv-nav { position: sticky; top: var(--header-height); z-index: 1; }
+        .cv-nav ol { justify-content: flex-start; gap: 0 clamp(1.2rem, 3vw, 2.5rem); }
+        .cv-section {
+            display: grid;
+            grid-template-columns: 21% minmax(0, 1fr);
+            column-gap: 1rem;
+        }
+        .cv-section > :is(.cv-timeline, .cv-entry, .cv-skills, .cv-writing) { grid-column: 2; }
+        .cv-section h2 { margin: 0; color: var(--e-ink); }
+        .cv-section-header { display: block; margin-bottom: 0; }
+    }
+    @media screen and (min-width: 60rem) {
         .cv-skill-row { display: flex; gap: 1.5rem; align-items: baseline; }
         .cv-skill-row dt { flex: 0 0 10rem; margin: 0; }
         .cv-skill-row dd { flex: 1; }
@@ -509,11 +550,10 @@ const organizations = [
 
         .cv-nav, .cv-print-button, .cv-print-status, .cv-all-writing { display: none !important; }
         .cv-layout, .cv-content { display: block; width: auto; overflow: visible; }
-        .cv-header { padding: 0 0 4mm; }
-        .cv-header h1 { font-size: 24pt; margin: 1mm 0 3mm; }
-        .cv-introduction { max-width: none; font-size: 10.5pt; line-height: 1.5; }
-        .cv-header-bottom { margin-top: 2mm; gap: 0; }
-        .cv-contacts { gap: 2mm 5mm; }
+        .cv-header { padding: 0 0 4mm; border-bottom: 1px solid currentColor; }
+        .cv-header h1 { font-size: 24pt; font-style: normal; margin: 1mm 0 3mm; }
+        .cv-introduction { max-width: none; margin-top: 0; font-size: 10.5pt; line-height: 1.5; }
+        .cv-contacts { gap: 2mm 5mm; margin: 2mm 0 0; }
         .cv-contacts a { min-height: 0; font-size: 9pt; }
         .cv-contacts :global(svg) { display: none; }
         .cv-section { padding: 3.5mm 0; scroll-margin-top: 0; }
@@ -542,7 +582,8 @@ const organizations = [
         .cv-skill-row dd { flex: 1 1 0; min-width: 0; }
         .cv-writing li { break-inside: avoid; page-break-inside: avoid; }
         .cv-writing li + li { margin-top: 2.5mm; }
-        .cv-education { break-inside: avoid; }
+        .cv-milestone { break-inside: avoid; padding-left: 4mm; }
+        .cv-milestone:not(:last-child) { padding-bottom: 3mm; }
         .cv p, .cv li { orphans: 3; widows: 3; }
     }
 </style>

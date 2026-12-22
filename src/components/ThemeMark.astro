@@ -1,0 +1,21 @@
+---
+interface Props {
+    mode: 'light' | 'dark';
+}
+const { mode } = Astro.props;
+---
+
+<svg width="22" height="22" viewBox="0 0 24 24" class={mode === 'light' ? 'sun' : 'moon'}
+    aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    {mode === 'light' ? (
+        <>
+            <circle cx="12" cy="12" r="5" fill="var(--disc, none)" />
+            <path d="M12 1.3v2.8M12 19.9v2.8M1.3 12h2.8M19.9 12h2.8M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6" />
+        </>
+    ) : (
+        <>
+            <path fill="var(--disc, none)" d="M20.9 14.3A9.1 9.1 0 1 1 9.7 3.1a8.1 8.1 0 0 0 11.2 11.2Z" />
+            <path stroke="none" fill="currentColor" d="M17.5 1.4Q18.2 5.8 22 6.3Q18.2 7 17.5 11.2Q16.8 7 13 6.3Q16.8 5.8 17.5 1.4Z" />
+        </>
+    )}
+</svg>

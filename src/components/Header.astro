@@ -1,160 +1,175 @@
 ---
+import { Search as SearchIcon } from '@lucide/astro';
 import Search from './Search.astro';
-import PixelAstronaut from './PixelAstronaut.astro';
+import ThemeMark from './ThemeMark.astro';
+import Wordmark from './Wordmark.astro';
+import { AUTHOR_NAME } from '../lib/site';
 
-interface Props {
-    /** 随笔页沿用安静的墨色顶栏。 */
-    tone?: 'default' | 'essay';
-}
-
-const { tone = 'default' } = Astro.props;
-const quiet = tone === 'essay';
-const currentPath = Astro.url.pathname;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const home = path === '/';
 const links = [
     { href: '/', label: '首页' },
     { href: '/blog/', label: '文章' },
     { href: '/essays/', label: '随笔' },
     { href: '/resume/', label: '简历' },
 ];
-const isActive = (href: string) => href === '/'
-    ? currentPath === '/'
-    : currentPath.replace(/\/$/, '') === href.replace(/\/$/, '') || currentPath.startsWith(href);
-const navLink = (active: boolean) => `nav-link${active ? ' is-current' : ''}`;
+const isActive = (href: string) => href === '/' ? home : path.startsWith(href);
 ---
 
-<header id="site-header" data-tone={tone} class="sticky top-0 z-40 site-header">
-    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <a href="/" aria-label="Lizlog 首页" class:list={[
-            'flex shrink-0 items-center gap-1 rounded font-mono text-xl font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-            quiet ? 'text-slate-700 dark:text-slate-200' : 'text-primary-600 dark:text-primary-300',
-        ]}>
-            {!quiet && <PixelAstronaut />}
-            <span aria-hidden="true">&lt;</span>Lizlog<span aria-hidden="true">/&gt;</span>
+<header id="site-header" class:list={['site-header', { home }]}>
+    <div class="masthead">
+        <a href="/" aria-label="Lizlog 首页" class="brand">
+            {home ? <span class="signature">{AUTHOR_NAME}</span> : <Wordmark />}
         </a>
-
-        {!quiet && <div class="mx-2 hidden min-w-0 flex-1 lg:block lg:max-w-xs"><Search id="desktop-search" /></div>}
-
-        <div class="flex shrink-0 items-center gap-1">
-            <nav class="hidden items-center gap-1 lg:flex" aria-label="主导航">
-                {links.map((link) => <a href={link.href} class={navLink(isActive(link.href))} aria-current={isActive(link.href) ? 'page' : undefined}><span class="link-underline">{link.label}</span></a>)}
-                <a href="https://github.com/lizyoko9" target="_blank" rel="noopener noreferrer" class={navLink(false)}><span class="link-underline">GitHub</span><span class="sr-only">（新窗口）</span></a>
-            </nav>
-
-            <button type="button" id="theme-toggle" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="切换主题">
-                <svg id="theme-toggle-dark-icon" class="hidden h-5 w-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>
-                <svg id="theme-toggle-light-icon" class="hidden h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
-            </button>
-
-            <button type="button" id="mobile-menu-toggle" aria-controls="mobile-menu" aria-expanded="false" aria-label="打开导航和搜索" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-                菜单
+        <nav id="mobile-menu" aria-label="主导航">
+            {links.map(({ href, label }) => (
+                <a href={href} aria-current={isActive(href) ? 'page' : undefined}>{label}</a>
+            ))}
+        </nav>
+        <div class="tools">
+            <details class="search-popover">
+                <summary aria-label="搜索文章"><SearchIcon size={18} aria-hidden="true" /></summary>
+                <div class="search-form"><Search id="site-search" /></div>
+            </details>
+            <div role="group" aria-label="主题" class="modes">
+                <button type="button" data-color="light" aria-label="浅色主题，午后" title="午后 · 浅色主题">
+                    <ThemeMark mode="light" />
+                </button>
+                <button type="button" data-color="dark" aria-label="深色主题，夜色" title="夜色 · 深色主题">
+                    <ThemeMark mode="dark" />
+                </button>
+            </div>
+            <button type="button" id="theme-toggle" aria-label="切换主题">
+                <ThemeMark mode="dark" />
+                <ThemeMark mode="light" />
             </button>
         </div>
-    </div>
-
-    <div id="mobile-menu" hidden class="max-h-[calc(100dvh-4rem-1px)] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-5 pt-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6 lg:hidden">
-        <nav aria-label="移动端导航" class="mb-4 grid grid-cols-2 gap-1">
-            {links.map((link) => <a href={link.href} class={navLink(isActive(link.href))} aria-current={isActive(link.href) ? 'page' : undefined}><span class="link-underline">{link.label}</span></a>)}
-            <a href="https://github.com/lizyoko9" target="_blank" rel="noopener noreferrer" class={navLink(false)}><span class="link-underline">GitHub</span><span class="sr-only">（新窗口）</span></a>
-        </nav>
-        <Search id="mobile-search" />
     </div>
 </header>
 
 <style>
     .site-header {
-        border-bottom: 1px solid var(--e-line);
-        background: var(--e-surface);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--e-paper);
+        box-shadow: 0 1px 0 var(--e-line);
     }
-    .nav-link {
-        display: flex;
+    .home { margin-bottom: calc(-1 * var(--header-height)); }
+    .home:not(.scrolled) { background: transparent; box-shadow: none; }
+    .masthead {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
         align-items: center;
-        min-height: 2.75rem;
-        padding: .5rem .75rem;
-        color: var(--e-muted);
-        font-size: .875rem;
-        text-underline-offset: .5em;
-        text-decoration-thickness: 1px;
+        max-width: 72rem;
+        height: var(--header-height);
+        padding-inline: clamp(1rem, 3vw, 2rem);
+        margin-inline: auto;
     }
-    .nav-link:hover { color: var(--e-accent); }
-    .nav-link.is-current { color: var(--e-accent); font-weight: 700; }
-    /* 当前页：一段信号色短条代替下划线。 */
-    .nav-link.is-current .link-underline { position: relative; text-decoration: none; }
-    .nav-link.is-current .link-underline::after {
+    .home .masthead { max-width: var(--home-width); padding-inline: var(--home-gutter); }
+    .brand { display: flex; align-items: center; min-height: 44px; width: clamp(6rem, 13vw, 9rem); }
+    .signature { font: italic bold clamp(1.15rem, 2.75vw, 2rem)/1 var(--font-latin); letter-spacing: -.05em; }
+    nav, .tools, .modes { display: flex; align-items: center; }
+    nav { gap: clamp(1.25rem, 3.5vw, 2.6rem); }
+    nav a, .modes button { position: relative; display: flex; align-items: center; min-height: 44px; }
+    nav a { font-weight: 500; font-size: clamp(.95rem, 1.6vw, 1.0625rem); }
+    nav a[aria-current] { font-weight: 700; }
+    nav a:is([aria-current], :hover)::after {
         content: '';
         position: absolute;
         left: 0;
         right: 0;
-        bottom: -.45rem;
+        bottom: 3px;
         height: 2px;
         background: var(--e-signal);
     }
-    .nav-link:focus-visible { outline: 2px solid var(--e-accent); outline-offset: -2px; border-radius: 2px; }
-    #mobile-menu[hidden] { display: none; }
-    #mobile-menu { background: var(--e-surface); border-color: var(--e-line); }
-    #theme-toggle, #mobile-menu-toggle { color: var(--e-muted); }
-    #theme-toggle:hover, #mobile-menu-toggle:hover { background: var(--e-soft); }
+    .tools { justify-self: end; gap: .6rem; }
+    .modes button { justify-content: center; min-width: 44px; }
+    .modes button[aria-pressed="true"] { --disc: currentColor; color: var(--e-accent); }
+    .modes button:hover { color: var(--e-accent); }
+    summary, #theme-toggle { display: grid; width: 44px; height: 44px; place-items: center; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover, details[open] summary, #theme-toggle:hover { color: var(--e-accent); }
+    #theme-toggle, #theme-toggle :global(.sun), :global(.dark) #theme-toggle :global(.moon) { display: none; }
+    #theme-toggle :global(svg) { width: 20px; height: 20px; }
+    :global(.dark) #theme-toggle :global(.sun) { display: block; }
+    .search-form {
+        position: absolute;
+        inset: 100% 1rem auto auto;
+        width: min(26rem, 100% - 2rem);
+        max-height: calc(100dvh - var(--header-height) - 1rem);
+        overflow-y: auto;
+        padding: .75rem 1rem 1rem;
+        border: 1px solid var(--e-line);
+        background: var(--e-paper);
+        box-shadow: 0 12px 25px #161b2317;
+    }
+    @media (max-width: 44rem) {
+        .masthead, .home .masthead { grid-template-columns: auto 1fr auto; padding-inline: 3.5vw 2vw; }
+        .brand { width: clamp(4rem, 18vw, 5.5rem); }
+        nav { justify-content: center; gap: clamp(.6rem, 3.2vw, 1.4rem); }
+        nav a { font-size: .875rem; white-space: nowrap; }
+        .tools { gap: 0; }
+        .modes { display: none; }
+        #theme-toggle { display: grid; }
+    }
+    @media (max-width: 23rem) {
+        summary, #theme-toggle { width: 36px; }
+        nav { gap: .5rem; }
+        .brand { width: 3.8rem; }
+        .signature { font-size: 1rem; }
+    }
+    @media print { .site-header { display: none; } }
 </style>
 
 <script>
-    const header = document.getElementById('site-header');
-    const menuButton = document.getElementById('mobile-menu-toggle');
-    const menu = document.getElementById('mobile-menu');
+    const root = document.documentElement;
+    const header = document.querySelector<HTMLElement>('#site-header')!;
+    const search = header.querySelector('details')!;
+    const summary = search.querySelector('summary')!;
+    const modeButtons = header.querySelectorAll<HTMLButtonElement>('[data-color]');
+    const toggle = header.querySelector<HTMLButtonElement>('#theme-toggle')!;
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
 
-    if (header && menuButton && menu) {
-        const setMenuOpen = (open: boolean, restoreFocus = false) => {
-            menu.hidden = !open;
-            menuButton.setAttribute('aria-expanded', String(open));
-            menuButton.setAttribute('aria-label', open ? '关闭导航和搜索' : '打开导航和搜索');
-            if (restoreFocus) menuButton.focus();
-        };
-
-        menuButton.addEventListener('click', () => setMenuOpen(menu.hidden));
-        menu.addEventListener('click', (event) => {
-            if (event.target instanceof Element && event.target.closest('a')) setMenuOpen(false);
-        });
-        document.addEventListener('click', (event) => {
-            if (event.target instanceof Node && !header.contains(event.target)) setMenuOpen(false);
-        });
-        header.addEventListener('focusout', () => {
-            setTimeout(() => {
-                if (!header.contains(document.activeElement)) setMenuOpen(false);
-            }, 0);
-        });
-        header.addEventListener('keydown', (event) => {
-            if (event.isComposing || event.keyCode === 229) return;
-            if (event.key === 'Escape' && !event.defaultPrevented && !menu.hidden) {
-                event.preventDefault();
-                setMenuOpen(false, true);
-            }
-        });
-        window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
-            if (event.matches) setMenuOpen(false);
-        });
-    }
-</script>
-
-<script is:inline>
-    (() => {
-        const root = document.documentElement;
-        let savedTheme;
-        try { savedTheme = localStorage.getItem('color-theme'); } catch {}
-        const dark = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    function syncTheme(dark: boolean) {
         root.classList.toggle('dark', dark);
-        const button = document.getElementById('theme-toggle');
-        const darkIcon = document.getElementById('theme-toggle-dark-icon');
-        const lightIcon = document.getElementById('theme-toggle-light-icon');
-        const syncIcons = () => {
-            const isDark = root.classList.contains('dark');
-            darkIcon.classList.toggle('hidden', isDark);
-            lightIcon.classList.toggle('hidden', !isDark);
-            button.setAttribute('aria-label', isDark ? '切换为浅色主题' : '切换为深色主题');
-        };
-        syncIcons();
-        button.addEventListener('click', () => {
-            root.classList.toggle('dark');
-            try { localStorage.setItem('color-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
-            syncIcons();
-        });
-    })();
+        toggle.setAttribute('aria-label', dark ? '切换为浅色主题' : '切换为深色主题');
+        modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === (dark ? 'dark' : 'light'))));
+    }
+    function setTheme(dark: boolean) {
+        syncTheme(dark);
+        try { localStorage.setItem('color-theme', dark ? 'dark' : 'light'); } catch {}
+    }
+    syncTheme(root.classList.contains('dark'));
+    toggle.addEventListener('click', () => setTheme(!root.classList.contains('dark')));
+    modeButtons.forEach(button => button.addEventListener('click', () => setTheme(button.dataset.color === 'dark')));
+    system.addEventListener('change', event => {
+        try { if (localStorage.getItem('color-theme')) return; } catch {}
+        syncTheme(event.matches);
+    });
+    window.addEventListener('storage', event => {
+        if (event.key === 'color-theme') syncTheme(event.newValue ? event.newValue === 'dark' : system.matches);
+    });
+
+    if (header.classList.contains('home')) {
+        const syncHeader = () => header.classList.toggle('scrolled', window.scrollY > 4);
+        syncHeader();
+        window.addEventListener('scroll', syncHeader, { passive: true });
+    }
+
+    search.addEventListener('toggle', () => {
+        if (search.open) search.querySelector('input')?.focus();
+    });
+    search.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
+            search.open = false;
+            summary.focus();
+        }
+    });
+    function dismissSearch(event: Event) {
+        if (search.open && event.target instanceof Node && !search.contains(event.target)) search.open = false;
+    }
+    document.addEventListener('click', dismissSearch);
+    document.addEventListener('focusin', dismissSearch);
 </script>

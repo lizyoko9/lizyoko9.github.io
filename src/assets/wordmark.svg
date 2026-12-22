@@ -1,0 +1,28 @@
+<svg viewBox="0 0 1048 204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;height:auto;overflow:visible">
+  <defs>
+    <filter id="liz-ink-drag" x="-2%" y="-5%" width="104%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".125 .16" numOctaves="3" seed="19" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <path id="liz-step-L" d="M41 3 L81 3.5 81 82 42 82 42 158 104 158 104 121 141 121 141 162 118 162 118 200 3 200 3 80.5 41 80 Z"/>
+    <path id="liz-serif-L" d="M38 31 Q38 28 42 28 L107 29 C111 29 111 34 107 35 C90 36 85 39 79 57 L52 144 C48 156 50 162 65 162 L82 162 C106 162 113 153 128 129 Q130 126 135 129 L120 173 C103 169 90 170 81 170 L1 170 Q-3 168 1 163 C15 162 21 161 26 145 L55 51 C58 40 54 36 40 35 Q37 35 38 31Z"/>
+  </defs>
+  <g filter="url(#liz-ink-drag)">
+    <g class="grid-letter" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#liz-step-L" x="2"/>
+      <path transform="translate(171 0)" d="M39 3 H119 L119.5 42 81 42 81 123 43 123 43 158 79 158.5 79 200 2 200 2 119 40 119 40 82 39 82 Z"/>
+      <path transform="translate(320 0)" d="M39 3 L159 3.5 159 81 121 81 121 121 81 121 81 158 155 158 155 200 2 199 2 121 41 121 41 81 80 81 80 44 39 44 Z"/>
+      <use href="#liz-step-L" x="508" y="1"/>
+      <path transform="translate(680 0)" d="M43 4 H160 V122 H123 V161 H84 V200 L3 199.5 3 81 42 81 Z M81 44 H120 V118 H82 V159 H43 V119 H81 Z"/>
+      <path transform="translate(871 0)" d="M43 3 H161 V43 H82 V83 H43 V159 H83 V119 H163 V160 H124 V200 L3 199 3 81 42 81 Z"/>
+    </g>
+    <g class="ink-letter" fill="currentColor" fill-rule="evenodd">
+      <use href="#liz-serif-L" x="2"/>
+      <path transform="translate(171 0)" d="M41 29 L113 29 Q118 32 113 35 C96 36 91 40 86 57 L59 145 Q53 163 77 164 Q81 166 77 171 L3 170 Q-2 166 4 163 C22 162 27 160 32 144 L60 52 Q65 36 42 35 Q38 35 41 29 Z"/>
+      <path transform="translate(320 0)" d="M42 25 C53 29 63 29 79 29 L158 29 Q164 29 160 36 L38 162 L77 162 C102 162 116 152 132 129 Q135 126 139 130 L121 174 C102 170 86 170 64 170 L2 170 Q-4 169 1 162 L121 37 H91 C59 37 51 46 33 70 Q27 72 27 66 Z"/>
+      <use href="#liz-serif-L" x="508" y="1"/>
+      <path transform="translate(680 0)" d="M104 24 C146 24 165 57 153 101 C142 143 104 175 59 175 C17 175 -5 142 9 96 C22 55 64 24 104 24 Z M101 32 C70 32 47 71 37 108 C27 145 35 167 61 167 C92 167 113 132 124 94 C135 57 127 32 101 32 Z"/>
+      <path transform="translate(871 0)" d="M154 25 C150 38 147 57 146 74 Q141 79 138 75 C138 49 130 32 104 32 C70 32 47 69 37 106 C28 143 40 167 69 167 C81 167 92 163 96 151 L104 124 C108 109 104 107 87 105 Q84 101 88 98 H154 Q159 101 154 105 C143 106 136 108 132 120 L121 157 C109 167 91 175 64 175 C18 175 -4 144 8 100 C21 53 64 24 106 24 C125 24 134 32 140 32 C145 32 146 29 149 24 Z"/>
+    </g>
+  </g>
+</svg>

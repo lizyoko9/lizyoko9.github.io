@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import BrandStripe from '../components/BrandStripe.astro';
-import StarField from '../components/StarField.astro';
+import Overpass from '../components/Overpass.astro';
 import AgentWorkflow from '../components/AgentWorkflow.astro';
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { getPublishedPosts, getPostTopic, getPostUrl, TOPICS } from '../lib/posts';
@@ -15,12 +14,6 @@ const topics = TOPICS.map((topic) => ({
     ...topic,
     count: posts.filter((post) => getPostTopic(post).slug === topic.slug).length,
 }));
-
-// A small constellation for the empty corner above the reading index.
-const constellation = [[14, 84], [70, 56], [126, 68], [184, 30], [244, 44], [286, 14]];
-const constellationPath = constellation.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join('');
-// Star-chart rings around a pole below the hero's right side.
-const chartRings = [520, 640, 760, 880];
 
 const signatureProjects = [
     {
@@ -46,132 +39,69 @@ const signatureProjects = [
 ---
 
 <Layout title="Lizyoko | Resume & Blog" description="Lizyoko 的通信与 AI 技术笔记，记录论文阅读、实验复现与工程实践。" wide>
+    <Overpass />
     <div class="home editorial">
-        <section class="intro" aria-labelledby="intro-heading">
-            <div class="e-sky sky" aria-hidden="true">
-                <svg class="sky-chart" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" focusable="false">
-                    {chartRings.map((r) => <circle cx="840" cy="1060" r={r} />)}
-                </svg>
-                <StarField seed={11} count={110} glints={0} />
-                <svg class="constellation" viewBox="0 0 360 100" focusable="false">
-                    <path class="constellation-line" d={constellationPath} />
-                    {constellation.map(([x, y], index) => (
-                        <g transform={`translate(${x} ${y})`}>
-                            <circle class="constellation-star" r={index === 3 ? 2.4 : 1.6} style={{ '--i': index }} />
-                            {topics[index - 1] && <g class="topic-beacon" data-star={topics[index - 1].slug}>
-                                <circle r="11" fill="none" stroke="currentColor" />
-                                <circle r="6" fill="currentColor" />
-                            </g>}
-                        </g>
-                    ))}
-                    <path class="sky-glint" d="M110 6l1.3 4.7L116 12l-4.7 1.3L110 18l-1.3-4.7L104 12l4.7-1.3Z" />
-                    <path class="sky-glint" style="animation-delay: 2.4s" d="M226 82l1 3.6L230.6 87l-3.6 1L226 92l-1-3.6L221.4 87l3.6-1Z" />
-                    <g class="planet" transform="translate(342 26)">
-                        <circle r="7" />
-                        <ellipse class="planet-ring" rx="13" ry="3.4" transform="rotate(-18)" />
-                    </g>
-                </svg>
-            </div>
-            <script is:inline>
-                // 星座连线只在本次会话第一次打开首页时描绘。
-                try {
-                    if (sessionStorage.getItem('lizlog-sky-drawn')) document.currentScript.previousElementSibling.classList.add('is-drawn');
-                    else sessionStorage.setItem('lizlog-sky-drawn', '1');
-                } catch {}
-            </script>
-            <div class="intro-copy">
-                <BrandStripe variant="diagonal" />
-                <p class="byline">Lizyoko <span aria-hidden="true">/</span> 信息与通信工程 + AI</p>
-                <h1 id="intro-heading"><span>记录成长，</span><span>也记录技术探索<span class="title-planet">。</span></span></h1>
-                <p class="intro-description">曾参与 5G RAN L2 MAC 与 O-RAN rAPP 开发，现在关注 AI 研究与应用、多 Agent 协作，以及 AI 系统的工程实践。这里存放我的学习笔记和动手做过的项目。</p>
-                <div class="intro-links">
-                    <a class="text-link primary-link" href="/blog/"><span class="link-underline">阅读文章</span> <ArrowRight size={18} aria-hidden="true" /></a>
-                    <a class="text-link" href="/resume/"><span class="link-underline">简历与经历</span> <ArrowUpRight size={17} aria-hidden="true" /></a>
+        <div class="intro split">
+            <div class="bio">
+                <p>曾参与 5G RAN L2 MAC 与 O-RAN rAPP 开发，现在关注 AI 研究与应用、多 Agent 协作，以及 AI 系统的工程实践。这里存放我的学习笔记和动手做过的项目。</p>
+                <div class="links">
+                    <a href="/resume/">简历与经历 <ArrowUpRight size={16} aria-hidden="true" /></a>
+                    <a href="https://github.com/lizyoko9">GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
                 </div>
             </div>
-
-            <nav class="topic-index" aria-labelledby="topics-heading">
-                <div class="index-heading">
-                    <h2 id="topics-heading"><span class="hud-label" aria-hidden="true">SEC 01 · Index</span>阅读索引</h2>
-                    <span>{posts.length} 篇笔记</span>
+            <section class="featured" aria-labelledby="featured-heading">
+                <div class="heading">
+                    <h2 id="featured-heading">{featuredPosts.length ? '精选文章' : '阅读文章'}</h2>
+                    <a href="/blog/">全部文章 <ArrowRight size={16} aria-hidden="true" /></a>
                 </div>
                 <ul>
-                    {topics.map((topic, index) => (
+                    {featuredPosts.map((post) => (
                         <li>
-                            <a data-topic={topic.slug} href={`/blog/?topic=${topic.slug}`}>
-                                <span class="topic-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                                <span class="topic-name link-underline">{topic.title}</span>
-                                <span class="topic-count">{topic.count}<span class="sr-only"> 篇文章</span></span>
-                                <ArrowUpRight size={16} aria-hidden="true" />
+                            <a href={getPostUrl(post)}>
+                                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate).slice(5)}</time>
+                                <h3>{post.data.teaser?.title ?? post.data.title}</h3>
                             </a>
                         </li>
                     ))}
                 </ul>
-            </nav>
-        </section>
-
-        {featuredPosts.length > 0 && (
-            <section class="featured section" aria-labelledby="featured-heading">
-                <div class="section-heading">
-                    <p class="hud-label" aria-hidden="true">SEC 02 · Featured</p>
-                    <h2 id="featured-heading">精选文章</h2>
-                    <a class="text-link" href="/blog/"><span class="link-underline">全部文章</span> <ArrowRight size={16} aria-hidden="true" /></a>
-                </div>
-                <div class="featured-grid">
-                    {featuredPosts.map((post, index) => (
-                        <article class:list={['featured-article', { 'featured-lead': index === 0 }]}>
-                            <div class="article-meta">
-                                <a href={`/blog/?topic=${getPostTopic(post).slug}`}><span class="link-underline">{getPostTopic(post).title}</span></a>
-                                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-                            </div>
-                            <h3><a href={getPostUrl(post)}><span class="link-underline">{post.data.teaser?.title ?? post.data.title}</span></a></h3>
-                            <p>{post.data.teaser?.description ?? post.data.description}</p>
-                            <a class="text-link article-link" href={getPostUrl(post)} aria-label={`阅读全文：${post.data.title}`}><span class="link-underline">阅读全文</span> <ArrowRight size={16} aria-hidden="true" /></a>
-                        </article>
-                    ))}
-                </div>
             </section>
-        )}
+        </div>
 
-        <section class="section split-section" aria-labelledby="latest-heading">
-            <div class="section-aside">
-                <p class="hud-label" aria-hidden="true">SEC 03 · Logbook</p>
+        <section class="section split" aria-labelledby="latest-heading">
+            <div>
                 <h2 id="latest-heading">最近发布</h2>
-                <p>按时间，继续往下读。</p>
-                <a class="text-link" href="/blog/"><span class="link-underline">全部文章</span> <ArrowRight size={16} aria-hidden="true" /></a>
+                <nav class="topics" aria-label="按主题阅读">
+                    {topics.filter(topic => topic.count > 0).map((topic) => (
+                        <a href={`/blog/?topic=${topic.slug}`}>
+                            {topic.title}<sup>{topic.count}<span class="sr-only"> 篇文章</span></sup>
+                        </a>
+                    ))}
+                </nav>
             </div>
-            <ol class="writing-list">
+            <ol class="latest">
                 {latestPosts.map((post) => (
                     <li>
-                        <article>
+                        <a href={getPostUrl(post)}>
                             <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-                            <div>
-                                <h3><a href={getPostUrl(post)}><span class="link-underline">{post.data.title}</span></a></h3>
-                                <a class="writing-topic" href={`/blog/?topic=${getPostTopic(post).slug}`}><span class="link-underline">{getPostTopic(post).title}</span></a>
-                            </div>
-                        </article>
+                            <h3>{post.data.title}</h3>
+                        </a>
                     </li>
                 ))}
             </ol>
         </section>
 
-        <section class="section split-section work-section" aria-labelledby="work-heading">
-            <div class="section-aside">
-                <p class="hud-label" aria-hidden="true">SEC 04 · Missions</p>
+        <section class="section split" aria-labelledby="work-heading">
+            <div>
                 <h2 id="work-heading">项目与经历</h2>
-                <p>一些工程实践。</p>
-                <a class="text-link" href="/resume/"><span class="link-underline">完整简历</span> <ArrowUpRight size={16} aria-hidden="true" /></a>
+                <div class="links"><a href="/resume/">完整简历 <ArrowUpRight size={16} aria-hidden="true" /></a></div>
             </div>
-            <ol class="work-list">
-                {signatureProjects.map((project, index) => (
+            <ol class="work">
+                {signatureProjects.map((project) => (
                     <li>
-                        <span class="work-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                        <article>
-                            <p class="work-category">{project.category}</p>
-                            <h3><a href={project.href}><span class="link-underline">{project.title}</span><ArrowUpRight size={18} aria-hidden="true" /></a></h3>
-                            <p class="work-description">{project.description}</p>
-                            {project.diagram && <project.diagram />}
-                        </article>
+                        <p class="category">{project.category}</p>
+                        <h3><a href={project.href}>{project.title} <ArrowUpRight size={18} aria-hidden="true" /></a></h3>
+                        <p>{project.description}</p>
+                        {project.diagram && <project.diagram />}
                     </li>
                 ))}
             </ol>
@@ -180,254 +110,47 @@ const signatureProjects = [
 </Layout>
 
 <style>
-    .home {
-        --ink: var(--e-ink);
-        --muted: var(--e-muted);
-        --line: var(--e-line);
-        --accent: var(--e-accent);
-        max-width: 68rem;
-        margin-inline: auto;
-        color: var(--ink);
+    .home { max-width: var(--home-width); padding-inline: var(--home-gutter); margin-inline: auto; }
+    .split { display: grid; gap: 1.25rem; padding-block: clamp(1.5rem, 3.3vw, 2.5rem); }
+    .section { border-top: 1px solid var(--e-line); }
+    .bio p, .work p { color: var(--e-muted); font-size: clamp(.925rem, 1.6vw, 1.0625rem); line-height: 1.85; text-wrap: pretty; }
+    .links, .heading, .topics { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
+    .links { margin-top: .65rem; }
+    a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .45rem; font-size: .9375rem; font-weight: 500; }
+    a :global(svg) { color: var(--e-accent); flex: none; }
+    a:hover { color: var(--e-accent); text-decoration: underline; text-underline-offset: .3em; }
+    h2, h3 { font-family: var(--font-serif); font-weight: 800; line-height: 1.45; text-wrap: balance; }
+    h2 { font-size: clamp(1.375rem, 2.75vw, 1.8125rem); }
+    h3, h3 a { font-size: clamp(1.125rem, 2vw, 1.4rem); font-weight: 700; }
+    time, sup { font-family: var(--font-mono); font-weight: 500; color: var(--e-accent); }
+    time { font-size: .875rem; white-space: nowrap; }
+    .heading { justify-content: space-between; padding-bottom: .4rem; border-bottom: 1.5px solid var(--e-ink); }
+    li + li { border-top: 1px solid var(--e-line); }
+    .featured { border-bottom: 1px solid var(--e-line); }
+    .featured a, .latest a { text-decoration: none; }
+    li > a { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: clamp(.75rem, 2vw, 1.4rem); padding-block: 1rem; }
+    li > a:hover h3 { text-decoration: underline; text-underline-offset: .25em; }
+    .latest h3 { font: 500 clamp(1rem, 1.6vw, 1.125rem)/1.6 var(--font-sans); }
+    .latest time { color: var(--e-muted); }
+    .topics { margin-top: .5rem; gap: 0 1.25rem; }
+    .topics a { color: var(--e-muted); gap: .25em; }
+    .topics a:hover { color: var(--e-accent); }
+    .work li { padding-block: 1.5rem; }
+    .work li:first-child { padding-top: 0; }
+    .work .category { font-size: .8125rem; letter-spacing: .06em; color: var(--e-accent); }
+    .work h3 { margin-bottom: .25rem; }
+    @media (min-width: 44rem) {
+        .split { grid-template-columns: minmax(0,1fr) minmax(0,1.38fr); column-gap: 6%; align-items: start; }
+        .section { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
+        .latest li:first-child a { padding-top: .25rem; }
+        .latest li:last-child a, .work li:last-child { padding-bottom: 0; }
     }
-    .home a { transition: color 160ms ease; }
-    .home a:hover { color: var(--accent); }
-    .home a:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 5px;
-        border-radius: 2px;
-    }
-    .home h2, .home h3 { font-weight: 700; }
-    .home h3 { overflow-wrap: anywhere; }
-    .intro {
-        position: relative;
-        isolation: isolate;
-        display: grid;
-        gap: 1.25rem;
-        padding-bottom: .25rem;
-    }
-    .sky-chart { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .sky-chart circle { fill: none; stroke: var(--e-navy); stroke-width: .6; opacity: .1; }
-    .sky-chart circle:nth-child(2) { stroke-dasharray: 1 5; opacity: .16; }
-    :global(.dark) .sky-chart circle { stroke: var(--e-accent); opacity: .07; }
-    .sky-glint { fill: var(--e-accent); opacity: .8; transform-box: fill-box; transform-origin: center; }
-    @media (prefers-reduced-motion: no-preference) {
-        .sky-glint { animation: sky-twinkle 6s ease-in-out infinite; }
-    }
-    @keyframes sky-twinkle {
-        0%, 100% { opacity: .2; transform: scale(.6); }
-        50% { opacity: .9; transform: scale(1); }
-    }
-    .constellation {
-        position: absolute;
-        top: .5rem;
-        right: max(1rem, calc(50vw - 34rem));
-        width: min(37vw, 15rem);
-        overflow: visible;
-    }
-    .constellation-line { fill: none; stroke: var(--e-accent); stroke-width: 1; stroke-dasharray: 2 4; opacity: .8; }
-    .constellation-star { fill: var(--e-accent); }
-    .constellation > g:nth-of-type(4) .constellation-star { fill: var(--e-gold); }
-    .topic-beacon { opacity: 0; color: var(--e-orange); }
-    .intro:has([data-topic="agent"]:is(:hover, :focus-visible, :active)) [data-star="agent"],
-    .intro:has([data-topic="ai-systems"]:is(:hover, :focus-visible, :active)) [data-star="ai-systems"],
-    .intro:has([data-topic="communications"]:is(:hover, :focus-visible, :active)) [data-star="communications"],
-    .intro:has([data-topic="development"]:is(:hover, :focus-visible, :active)) [data-star="development"] { opacity: 1; }
-    .planet circle { fill: var(--e-gold); opacity: .85; }
-    .planet-ring { fill: none; stroke: var(--e-orange); stroke-width: 1; opacity: .7; }
-    @media (prefers-reduced-motion: no-preference) {
-        .topic-beacon { transition: opacity 180ms ease; }
-        .planet { animation: planet-drift 14s ease-in-out infinite alternate; }
-    }
-    @keyframes planet-drift { to { translate: -6px 3px; } }
-    /* 首次打开：连线从左往右描出来，星星依次亮起。 */
-    @media (prefers-reduced-motion: no-preference) {
-        .sky:not(.is-drawn) .constellation-line { animation: constellation-draw 1.6s cubic-bezier(.45, 0, .2, 1) .3s both; }
-        .sky:not(.is-drawn) .constellation-star { animation: star-appear .5s ease-out both; animation-delay: calc(.3s + var(--i) * .26s); }
-        .sky:not(.is-drawn) .planet circle, .sky:not(.is-drawn) .planet-ring { animation: star-appear .8s ease-out 1.8s both; }
-    }
-    @keyframes constellation-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-    @keyframes star-appear { from { opacity: 0; } }
-    .byline { color: var(--muted); font-size: .8125rem; line-height: 1.8; }
-    .byline span { margin-inline: .65rem; color: var(--accent); }
-    h1 {
-        color: var(--accent);
-        margin-top: .75rem;
-        font-family: 'Smiley Sans', system-ui, sans-serif;
-        font-size: clamp(2.125rem, 4.4vw, 3.5rem);
-        font-weight: 400;
-        line-height: 1.28;
-        letter-spacing: .015em;
-    }
-    h1 > span { display: block; }
-    /* 句号点成金色，像标题尽头的一颗小行星。 */
-    .title-planet { color: var(--e-gold); }
-    .intro-description {
-        max-width: 38rem;
-        margin-top: 1rem;
-        color: var(--ink);
-        font-size: 1rem;
-        line-height: 1.8;
-        text-wrap: balance;
-    }
-    .intro-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: .5rem; }
-    .intro-links a { font-size: .9375rem; }
-    .text-link {
-        display: inline-flex;
-        align-items: center;
-        gap: .5rem;
-        min-height: 2.75rem;
-        font-size: .875rem;
-        font-weight: 700;
-    }
-    .primary-link { color: var(--accent); text-decoration: underline; text-underline-offset: .4em; }
-    .primary-link:is(:hover, :focus-visible) { text-decoration: none; }
-    .topic-index { min-width: 0; border-top: 1px solid var(--line); padding-top: .875rem; }
-    .index-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .375rem; }
-    .index-heading h2 { font-size: 1.0625rem; }
-    .index-heading .hud-label { margin-bottom: .2rem; }
-    .index-heading > span { font-size: .8125rem; color: var(--muted); }
-    .topic-index ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
-    .topic-index li { border-bottom: 1px solid var(--line); }
-    .topic-index li a { display: grid; grid-template-columns: minmax(0, 1fr) auto 1rem; align-items: center; gap: .5rem; padding-block: .375rem; min-height: 3rem; font-size: .9375rem; }
-    .topic-number, .topic-count, time, .work-number { font-family: 'Sometype Mono', monospace; font-variant-numeric: tabular-nums; }
-    .topic-number, .topic-count { color: var(--muted); font-size: .8125rem; }
-    .topic-name { justify-self: start; font-weight: 700; overflow-wrap: anywhere; }
-    .topic-index :global(svg) { color: var(--muted); }
-    .topic-index a:is(:hover, :focus-visible) :is(.topic-number, .topic-count),
-    .topic-index a:is(:hover, :focus-visible) :global(svg) { color: var(--accent); }
-    .section { margin-top: 1.25rem; }
-    .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.25rem; margin-bottom: .5rem; }
-    .section-heading .hud-label { flex-basis: 100%; }
-    .section-heading a { color: var(--accent); }
-    .section h2 { font-size: 1.125rem; }
-    .section-aside > p:not(.hud-label) { margin-top: .5rem; color: var(--muted); font-size: .875rem; line-height: 1.8; }
-    .featured-grid { display: grid; gap: 1rem; }
-    .featured-article {
-        --panel-cut: 16px;
-        /* Length of the colored corner bracket along each edge. */
-        --panel-arm: calc(var(--panel-cut) + 1.25rem);
-        /* Stroke widths: top edge, sides, and the whole corner bracket. */
-        --panel-top: 1px;
-        --panel-side: 1px;
-        --panel-accent: 2px;
-        --panel-frame: var(--line);
-        --panel-topline: var(--panel-frame);
-        --panel-corner: var(--e-accent);
-        position: relative;
-        isolation: isolate;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        padding: .75rem clamp(1rem, 3vw, 1.5rem) .625rem;
-    }
-    /* Clip just the panel layers so focus rings and content remain visible. */
-    .featured-article::before, .featured-article::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-    }
-    /* Outer layer: the frame colors, cut at the top-right corner. */
-    .featured-article::before {
-        background:
-            linear-gradient(var(--panel-corner) 0 0) top right / var(--panel-arm) var(--panel-arm) no-repeat,
-            linear-gradient(var(--panel-topline) 0 0) top / 100% var(--panel-top) no-repeat,
-            var(--panel-frame);
-        transition: background-color 200ms ease;
-        clip-path: polygon(0 0, calc(100% - var(--panel-cut)) 0, 100% var(--panel-cut), 100% 100%, 0 100%);
-    }
-    /*
-     * Inner layer: the card surface. Whatever it leaves uncovered is the frame,
-     * so the corner bracket gets --panel-accent on all three of its segments.
-     * A 45° stroke of width a needs the diagonals a·√2 apart, which puts the
-     * inner diagonal's ends at (100% − cut − a·(√2 − 1), a) and (100% − a, cut + a·(√2 − 1)).
-     */
-    .featured-article::after {
-        --a: var(--panel-accent);
-        --diag: calc(var(--panel-cut) + var(--a) * .4142);
-        background: var(--e-surface);
-        clip-path: polygon(
-            var(--panel-side) var(--panel-top),
-            calc(100% - var(--panel-arm)) var(--panel-top),
-            calc(100% - var(--panel-arm)) var(--a),
-            calc(100% - var(--diag)) var(--a),
-            calc(100% - var(--a)) var(--diag),
-            calc(100% - var(--a)) var(--panel-arm),
-            calc(100% - var(--panel-side)) var(--panel-arm),
-            calc(100% - var(--panel-side)) calc(100% - var(--panel-side)),
-            var(--panel-side) calc(100% - var(--panel-side))
-        );
-    }
-    .featured-lead { --panel-top: 2px; --panel-topline: var(--e-gold); --panel-corner: var(--e-orange); }
-    .featured-article:is(:hover, :focus-within) { --panel-frame: var(--e-accent); }
-    .article-meta { display: flex; width: 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; font-size: .8125rem; padding-right: .25rem; }
-    .article-meta a { display: inline-flex; align-items: center; min-height: 2.5rem; color: var(--accent); font-weight: 700; }
-    time { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
-    .featured-article h3 { margin-top: .25rem; font-size: 1.25rem; line-height: 1.45; text-wrap: balance; }
-    .featured-article > p { margin-block: .625rem; font-size: .9375rem; line-height: 1.8; color: var(--muted); text-wrap: balance; }
-    .article-link { margin-top: auto; color: var(--accent); }
-    .split-section { position: relative; display: grid; gap: 1.5rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
-    .split-section::before {
-        content: '';
-        position: absolute;
-        top: -2px;
-        left: 0;
-        width: 3rem;
-        height: 2px;
-        background: var(--e-signal);
-    }
-    .section-aside > a { margin-top: .5rem; color: var(--muted); }
-    .writing-list li + li { border-top: 1px solid var(--line); }
-    .writing-list article { display: grid; gap: .5rem; padding-block: 1.25rem; }
-    .writing-list li:first-child article { padding-top: 0; }
-    .writing-list h3 { font-size: 1.0625rem; line-height: 1.65; }
-    .writing-list h3 a { display: block; }
-    .writing-topic { display: inline-flex; align-items: center; min-height: 2rem; margin-top: .25rem; color: var(--muted); font-size: .8125rem; }
-    .work-section { margin-bottom: 2.5rem; }
-    .work-list li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 1rem; padding-block: 1.5rem; }
-    .work-list li:first-child { padding-top: 0; }
-    .work-list li + li { border-top: 1px solid var(--line); }
-    .work-number { padding-top: .15rem; font-size: .8125rem; color: var(--muted); transition: color 160ms ease; }
-    .work-list li:hover .work-number { color: var(--e-orange); }
-    .work-category { color: var(--muted); font-size: .8125rem; line-height: 1.8; }
-    .work-list h3 { margin-top: .25rem; font-size: 1.125rem; line-height: 1.6; }
-    .work-list h3 a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; min-height: 2.75rem; }
-    .work-list h3 :global(svg) { flex: none; align-self: center; }
-    .work-description { max-width: 40rem; margin-top: .25rem; color: var(--muted); font-size: .9375rem; line-height: 1.9; }
-    @media (max-width: 360px) {
-        .topic-index li a { grid-template-columns: minmax(0, 1fr) auto; font-size: .875rem; }
-        .topic-index :global(svg) { display: none; }
-    }
-    @media (max-width: 899px) {
-        .home .hud-label, .topic-number { display: none; }
-    }
-    @media (min-width: 640px) {
-        .byline { font-size: .875rem; }
-        .topic-index li a { font-size: 1rem; }
-        .section h2 { font-size: 1.25rem; }
-        .section-heading { margin-bottom: .875rem; }
-        .featured-article h3 { font-size: 1.5rem; }
-        .writing-list article { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.5rem; }
-        .writing-list time { padding-top: .2rem; }
-    }
-    @media (min-width: 900px) {
-        .intro { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); align-items: center; gap: 3.25rem; padding-block: 1.5rem 1.75rem; }
-        .intro-links { margin-top: .75rem; }
-        .topic-index { padding: 0 0 0 2rem; border-top: 0; border-left: 1px solid var(--line); margin-top: 1.5rem; }
-        .topic-index ul { grid-template-columns: minmax(0, 1fr); }
-        .topic-index li:last-child { border-bottom: 0; }
-        .topic-index li a { grid-template-columns: 1.5rem minmax(0, 1fr) auto 1rem; gap: .75rem; min-height: 3.5rem; }
-        .featured-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.75rem; }
-        .featured-lead h3 { font-size: 1.625rem; }
-        .split-section { grid-template-columns: 12rem minmax(0, 1fr); gap: 3rem; margin-top: 4rem; padding-top: 2.5rem; }
-        .constellation { width: min(24vw, 17.75rem); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .home a, .featured-article::before { transition: none; }
-    }
-    @media print {
-        .sky, .hud-label::before, .split-section::before { display: none; }
+    @media (max-width: 43.99rem) {
+        .featured { order: -1; }
+        .featured h3 { font-size: clamp(1rem, 5vw, 1.125rem); }
+        .bio .links { margin-top: 0; }
+        .links a, .heading a { font-size: .875rem; }
+        .latest li > a { grid-template-columns: 1fr; gap: .25rem; }
+        li:last-child a { padding-bottom: .625rem; }
     }
 </style>

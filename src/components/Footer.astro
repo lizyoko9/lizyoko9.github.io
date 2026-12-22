@@ -1,74 +1,39 @@
 ---
 import MoonPhase from './MoonPhase.astro';
-import StarField from './StarField.astro';
-interface Props { tone?: 'default' | 'essay'; }
-const { tone = 'default' } = Astro.props;
 const year = new Date().getFullYear();
-const links = [
-    { href: '/', label: '首页' },
-    { href: '/blog/', label: '文章' },
-    { href: '/essays/', label: '随笔' },
-    { href: '/resume/', label: '简历' },
-];
 ---
 
-<footer class="site-footer" data-tone={tone}>
-    {tone !== 'essay' && <div class="footer-horizon" aria-hidden="true"><StarField seed={77} count={70} glints={2} /></div>}
+<footer class="site-footer">
     <div class="footer-inner">
-        <div class="footer-top">
-            <a class="footer-brand" href="/" aria-label="Lizlog 首页">&lt;Lizlog /&gt;</a>
-            <nav aria-label="页脚导航">
-                {links.map(link => <a href={link.href}><span class="link-underline">{link.label}</span></a>)}
-                <a href="https://github.com/lizyoko9" target="_blank" rel="noopener noreferrer"><span class="link-underline">GitHub</span><span class="sr-only">（新窗口）</span></a>
-                <a href="/rss.xml"><span class="link-underline">RSS</span></a>
-            </nav>
-        </div>
-        <div class="footer-bottom">
-            <a class="footer-motto" href="/essays/ars-longa-vita-brevis/">
-                <MoonPhase />
-                <span class="link-underline">人生朝露 · 艺术千秋</span>
-                <span class="sr-only">阅读随笔《题记》</span>
-            </a>
-            <p>&copy; {year} lizyoko <span aria-hidden="true">·</span> Built with Astro</p>
-        </div>
+        <a class="motto" href="/essays/ars-longa-vita-brevis/">
+            <MoonPhase />
+            <span>人生朝露 · 艺术千秋</span>
+            <span class="sr-only">阅读随笔《题记》</span>
+        </a>
+        <nav aria-label="页脚导航">
+            <a href="/">首页</a>
+            <a href="/blog/">文章</a>
+            <a href="/essays/">随笔</a>
+            <a href="/resume/">简历</a>
+            <a href="https://github.com/lizyoko9" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="sr-only">（新窗口）</span></a>
+            <a href="/rss.xml">RSS</a>
+        </nav>
+        <p>&copy; {year} Lizyoko</p>
     </div>
 </footer>
 
 <style>
-    .site-footer {
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        margin-top: auto;
-        border-top: 1px solid var(--e-line);
-        color: var(--e-muted);
+    .site-footer { width: 100%; max-width: 72rem; margin: auto auto 0; padding-inline: clamp(1rem, 3vw, 2rem); color: var(--e-muted); }
+    .footer-inner, nav, a { display: flex; align-items: center; }
+    .footer-inner { justify-content: space-between; gap: .5rem 1.25rem; flex-wrap: wrap; border-top: 1px solid var(--e-line); padding-block: 1.25rem; font-size: .875rem; }
+    nav { flex-wrap: wrap; gap: 0 clamp(.9rem, 2.3vw, 1.5rem); }
+    a { min-height: 44px; }
+    a:hover { color: var(--e-accent); text-decoration: underline; text-underline-offset: .35em; }
+    .motto { gap: .625rem; font-family: var(--font-serif); letter-spacing: .1em; }
+    p { font-family: var(--font-mono); font-size: .8125rem; }
+    @media (max-width: 50rem) {
+        nav { width: 100%; order: 1; }
+        .footer-inner { gap: 0 .75rem; }
     }
-    /* 暗色模式下页脚是一道地平线：星星从底部往上淡出，底边一层微光。 */
-    .footer-horizon {
-        display: none;
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        background: radial-gradient(ellipse 70% 90% at 50% 120%, rgb(98 132 184 / .16), transparent 70%);
-    }
-    :global(.dark) .footer-horizon { display: block; }
-    .footer-horizon :global(svg) {
-        -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 90%);
-        mask-image: linear-gradient(to top, #000 10%, transparent 90%);
-    }
-    @media print { .footer-horizon { display: none; } }
-    .footer-inner { max-width: 72rem; margin-inline: auto; padding: 2rem 1rem; }
-    .footer-top, .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2rem; }
-    .footer-brand { display: inline-flex; min-height: 2.75rem; align-items: center; font-family: 'Sometype Mono', monospace; font-size: 1rem; font-weight: 700; color: var(--e-ink); }
-    nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
-    nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .875rem; }
-    a:hover { color: var(--e-accent); }
-    .footer-brand:hover { text-decoration: underline; text-underline-offset: .3em; }
-    a:focus-visible { outline: 2px solid var(--e-accent); outline-offset: 3px; }
-    .footer-bottom { margin-top: 1rem; font-size: .875rem; line-height: 1.8; }
-    .footer-motto { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .75rem; font-family: 'Songti SC', 'STSong', serif; letter-spacing: .15em; }
-    .footer-bottom p span { margin-inline: .5rem; }
-    @media (min-width: 640px) { .footer-inner { padding-inline: 1.5rem; } }
-    @media (min-width: 1024px) { .footer-inner { padding-inline: 2rem; } }
+    @media print { .site-footer { display: none; } }
 </style>

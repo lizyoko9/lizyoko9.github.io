@@ -1,164 +1,99 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import EssayCover from '../../components/EssayCover.astro';
 import { getCollection } from 'astro:content';
-
-// 宋体仅在随笔页加载（按 unicode-range 子集化，只下载用到的字形段）
 import '@fontsource/noto-serif-sc/400.css';
-import '@fontsource/noto-serif-sc/600.css';
 
 const essays = (await getCollection('essays')).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 ---
 
-<Layout title="随笔 | Lizlog" description="非技术的字：随笔、乐评与生活。" tone="essay" wide>
-    <section class="editorial editorial-shell essay-page">
-        <header class="essay-header">
-            <div>
-                <p class="editorial-kicker">非技术的字</p>
-                <h1 class="editorial-title essay-title">随笔</h1>
-                <p class="essay-epigraph">人生朝露 · 艺术千秋</p>
+<Layout title="随笔 | Lizlog" description="非技术的字：随笔、乐评与生活。" wide>
+    <section class="editorial">
+        <EssayCover title="随笔" />
+        <div class="essay-index">
+            <div class="essay-heading">
+                <p class="epigraph">人生朝露 · 艺术千秋</p>
+                <p class="essay-count">非技术的字　/　共 {essays.length} 篇</p>
             </div>
-            <p class="essay-count">共 {essays.length} 篇随笔</p>
-        </header>
-
-        <ol class="essay-list">
-            {essays.map((essay) => (
-                <li>
-                    <a href={`/essays/${essay.id}/`} class="essay-entry">
-                        <time datetime={essay.data.pubDate.toISOString()} class="essay-date">
-                            {essay.data.pubDate.toLocaleDateString('zh-CN', {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                            })}
-                        </time>
-                        <span class="essay-entry-body">
-                            <span class="essay-entry-title">{essay.data.title}</span>
-                            {essay.data.description && <span class="essay-description">{essay.data.description}</span>}
-                        </span>
-                        <span class="essay-arrow" aria-hidden="true">↗</span>
-                    </a>
-                </li>
-            ))}
-        </ol>
-
-        {essays.length === 0 && (
-            <p class="essay-empty">还没有随笔。</p>
-        )}
+            <ol>
+                {essays.map(({ id, data }) => {
+                    const date = data.pubDate.toISOString().slice(0, 10);
+                    return (
+                        <li>
+                            <a href={`/essays/${id}/`} class="essay-entry">
+                                <time datetime={date}>{date.replaceAll('-', '.')}</time>
+                                <span>
+                                    <span class="essay-title">{data.title}</span>
+                                    {data.description && <span class="essay-description">{data.description}</span>}
+                                </span>
+                                <span class="arrow" aria-hidden="true">→</span>
+                            </a>
+                        </li>
+                    );
+                })}
+            </ol>
+            {essays.length === 0 && <p class="empty">还没有随笔。</p>}
+        </div>
     </section>
 </Layout>
 
 <style>
-    .essay-page {
-        border-top: 1px solid var(--e-line);
-        padding-bottom: 3rem;
+    .essay-index {
+        padding: clamp(1.75rem, 4vw, 3rem) clamp(0rem, 5vw - 2rem, 4rem) 3rem;
+        font-family: var(--font-serif);
     }
-    .essay-header {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: end;
-        gap: 1.5rem 3rem;
-        padding: 2.5rem 0 2.25rem;
+    .essay-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .7rem 2rem;
+        padding-bottom: 1.1rem;
+        border-bottom: 1px solid currentColor;
     }
-    .essay-title {
-        margin: 0.7rem 0 0.9rem;
-        font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-        font-weight: 600;
-        letter-spacing: 0.08em;
+    .epigraph {
+        color: var(--e-accent);
+        font-size: clamp(1.125rem, 2.25vw, 1.5rem);
+        letter-spacing: .11em;
     }
-    .essay-epigraph {
-        margin: 0;
+    time, .essay-count {
         color: var(--e-muted);
-        font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-        font-size: 1.125rem;
-        line-height: 2;
-        letter-spacing: 0.16em;
+        font: 500 .875rem/1.8 var(--font-mono);
     }
-    .essay-count {
-        margin: 0 0 0.35rem;
-        color: var(--e-muted);
-        font-size: 0.875rem;
-        line-height: 1.8;
-        font-variant-numeric: tabular-nums;
-    }
-    .essay-list {
-        margin: 0;
-        padding: 0;
-        border-top: 1px solid var(--e-line);
-        list-style: none;
-    }
-    .essay-list li { border-bottom: 1px solid var(--e-line); }
+    ol { list-style: none; margin: 0; padding: 0; }
+    li { border-bottom: 1px solid var(--e-line); }
     .essay-entry {
         display: grid;
-        grid-template-columns: 8rem minmax(0, 1fr) auto;
+        grid-template-columns: 20% minmax(0, 1fr) auto;
+        gap: .5rem 1rem;
+        padding: 1.9rem 0;
         align-items: baseline;
-        gap: 1rem 2.25rem;
-        padding: 2rem 0;
-        color: var(--e-ink);
-        text-decoration: none;
-    }
-    .essay-date {
-        color: var(--e-muted);
-        font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-        font-size: 0.875rem;
-        line-height: 1.8;
-        font-variant-numeric: tabular-nums;
-    }
-    .essay-entry-body { min-width: 0; }
-    .essay-entry-title {
-        display: block;
-        font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-        font-size: clamp(1.125rem, 2.1vw, 1.4rem);
-        font-weight: 600;
-        line-height: 1.75;
         overflow-wrap: anywhere;
+    }
+    .essay-title {
+        font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+        font-weight: 700;
+        letter-spacing: .06em;
     }
     .essay-description {
         display: block;
-        max-width: 44rem;
-        margin-top: 0.55rem;
+        margin-top: .65rem;
+        font-size: 1.0625rem;
+        line-height: 1.9;
         color: var(--e-muted);
-        font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-        font-size: 1rem;
-        line-height: 2;
-        overflow-wrap: anywhere;
     }
-    .essay-arrow {
-        color: var(--e-muted);
-        font-size: 1.125rem;
-    }
-    .essay-entry:hover .essay-entry-title {
+    .arrow { color: var(--e-accent); font-size: 1.35rem; }
+    .essay-entry:hover .essay-title {
+        color: var(--e-accent);
         text-decoration: underline;
         text-decoration-thickness: 1px;
-        text-underline-offset: 0.3em;
+        text-underline-offset: .25em;
     }
-    .essay-entry:hover .essay-arrow { color: var(--e-ink); }
-    .essay-entry:focus-visible {
-        outline: 2px solid var(--e-accent);
-        outline-offset: 4px;
-    }
-    .essay-empty {
-        margin: 0;
-        padding: 2rem 0;
-        border-bottom: 1px solid var(--e-line);
-        color: var(--e-muted);
-        font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-        font-size: 1rem;
-        line-height: 1.8;
-    }
+    .empty { color: var(--e-muted); padding: 2rem 0; }
     @media (max-width: 639px) {
-        .essay-header {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1rem;
-            padding: 1.75rem 0 1.5rem;
-        }
-        .essay-epigraph { letter-spacing: 0.08em; }
-        .essay-entry {
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 0.65rem 1rem;
-            padding: 1.5rem 0;
-        }
-        .essay-date { grid-column: 1 / -1; }
+        .essay-entry { grid-template-columns: minmax(0, 1fr) auto; padding: 1.5rem 0; }
+        time { grid-column: 1 / -1; }
     }
 </style>

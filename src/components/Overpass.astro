@@ -1,0 +1,277 @@
+---
+import Wordmark from './Wordmark.astro';
+
+const runners = [
+  { position: 'near', id: '02612-3-09-017', label: '前景跑者' },
+  { position: 'far', id: '02612-3-09-018', label: '远处跑者' },
+];
+---
+
+<section class="overpass" aria-labelledby="intro-heading">
+  <canvas role="img" aria-label="红色天桥上，两名背着书包的年轻人正在奔跑"></canvas>
+  <div class="frame">
+    <h1 id="intro-heading">记录成长，<br />也记录技术探索<span>。</span></h1>
+    <div class="word"><Wordmark /></div>
+    <a class="tagline" href="/essays/ars-longa-vita-brevis/">
+      人生朝露 · 艺术千秋
+      <small lang="la">ARS LONGA, VITA BREVIS</small>
+    </a>
+  </div>
+  {runners.map(({ position, id, label }) => (
+    <button
+      type="button"
+      class:list={['track', position]}
+      aria-label={`${label} ${id}，固定检测框参数`}
+      aria-describedby={`bounds-${position}`}
+      aria-pressed="false"
+      hidden
+    >
+      <span class="serial">{id}</span>
+      <span class="cross" aria-hidden="true"></span>
+      <span class="readout" id={`bounds-${position}`}></span>
+    </button>
+  ))}
+</section>
+
+<script>
+  import { drawOverpass, type Bounds } from '../lib/overpass';
+
+  function setupCover(scene: HTMLElement) {
+    const canvas = scene.querySelector('canvas')!;
+    const frame = scene.querySelector<HTMLElement>('.frame')!;
+    const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+    if (!ctx) return;
+
+    const near = scene.querySelector<HTMLButtonElement>('.near')!;
+    const far = scene.querySelector<HTMLButtonElement>('.far')!;
+    const digits = (value: number) => String(value).padStart(3, '0');
+
+    function align(button: HTMLButtonElement, { x, y, width, height }: Bounds) {
+      Object.assign(button.style, {
+        left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px`,
+      });
+      button.querySelector('.readout')!.textContent =
+        `X ${digits(x)}  Y ${digits(y)}\nW ${digits(width)}  H ${digits(height)}`;
+      button.hidden = false;
+    }
+
+    // Draw just once per size or theme change. The two boxes share the runners' geometry.
+    let lastFrame = '';
+    const render = () => {
+      const { width, height } = scene.getBoundingClientRect();
+      const frameWidth = frame.getBoundingClientRect().width;
+      const night = document.documentElement.classList.contains('dark');
+      const key = `${width}:${height}:${frameWidth}:${night}`;
+      if (!width || !height || key === lastFrame) return;
+      const bounds = drawOverpass(ctx, width, height, night, frameWidth);
+      align(near, bounds.near);
+      align(far, bounds.far);
+      lastFrame = key;
+    };
+    render();
+    new ResizeObserver(render).observe(scene);
+    new MutationObserver(render).observe(document.documentElement, { attributeFilter: ['class'] });
+
+    let pinned: HTMLButtonElement | null = null;
+    function show(selected: HTMLButtonElement | null) {
+      for (const button of [near, far]) {
+        button.classList.toggle('is-on', button === selected);
+        button.setAttribute('aria-pressed', String(button === pinned));
+      }
+    }
+
+    for (const button of [near, far]) {
+      button.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') show(button);
+      });
+      button.addEventListener('pointerleave', () => show(pinned));
+      button.addEventListener('focus', () => {
+        if (button.matches(':focus-visible')) show(button);
+      });
+      button.addEventListener('blur', () => show(pinned));
+      button.addEventListener('click', () => {
+        pinned = pinned === button ? null : button;
+        show(pinned);
+      });
+    }
+    function dismiss() {
+      pinned = null;
+      show(null);
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') dismiss();
+    });
+    document.addEventListener('click', (event) => {
+      if (pinned && event.target instanceof Node && !near.contains(event.target) && !far.contains(event.target)) {
+        dismiss();
+      }
+    });
+  }
+  document.querySelectorAll<HTMLElement>('.overpass').forEach(setupCover);
+</script>
+
+<style>
+  .overpass {
+    --ink: #152e35;
+    --title: #252723;
+    --accent: #ac2e1f;
+    --sky: #cee0df;
+    --red: #e51e10;
+    --digits: #bf1b0d;
+    --halo: #ffeed1;
+    position: relative;
+    overflow: hidden;
+    /* Keep the heading and wordmark legible even without canvas support. */
+    background: linear-gradient(var(--sky) 38%, var(--e-paper) 80%);
+    container-type: inline-size;
+    isolation: isolate;
+  }
+  :global(html.dark) .overpass {
+    --ink: #fff0da;
+    --title: #fff3cf;
+    --accent: #ff7654;
+    --sky: #18283c;
+    --red: #ff2918;
+    --digits: #ff694b;
+    --halo: #321512;
+  }
+  .frame {
+    position: relative;
+    margin-inline: auto;
+    width: min(100%, var(--home-width));
+    container-type: inline-size;
+    aspect-ratio: 200 / 99;
+    min-height: 335px;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  h1 {
+    position: absolute;
+    left: 4.35%;
+    top: max(78px, 18.4%);
+    margin: 0;
+    color: var(--ink);
+    font: 900 4.62cqw/1.16 var(--font-serif);
+    letter-spacing: -.045em;
+    transform: skewX(-6deg);
+    transform-origin: 0 100%;
+    white-space: nowrap;
+  }
+  h1 span { color: var(--accent); }
+  .word {
+    position: absolute;
+    left: 4.55%;
+    bottom: 3.8%;
+    width: 45%;
+    color: var(--title);
+  }
+  .tagline {
+    position: absolute;
+    right: 4.5%;
+    bottom: 8.5%;
+    transform: translateY(28%);
+    color: var(--title);
+    font: 600 clamp(13px, 1.9cqw, 20px)/1.7 var(--font-serif);
+    letter-spacing: .2em;
+    text-align: right;
+    text-underline-offset: .28em;
+  }
+  .tagline:hover { text-decoration: underline; }
+  .tagline small {
+    display: block;
+    font: 500 clamp(10px, 1.21cqw, 14px)/1.4 "Times New Roman", serif;
+    letter-spacing: .13em;
+  }
+  .track {
+    position: absolute;
+    appearance: none;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    outline-offset: 4px;
+    box-shadow: inset 0 0 0 1.5px var(--red);
+    color: var(--digits);
+    text-align: left;
+    font: 600 clamp(10px, 1.46cqw, 16px)/1.18 "SFMono-Regular", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(html.dark) .track {
+    box-shadow: inset 0 0 0 1.5px var(--red), 0 0 1px .3px #40131685;
+  }
+  .serial {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 1px);
+    letter-spacing: -.045em;
+    white-space: nowrap;
+    text-shadow: 0 0 1px var(--halo), 0 0 3px var(--halo);
+  }
+  .readout {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 1.5em);
+    left: 0;
+    padding: .3em .45em;
+    color: #fff5d9;
+    background: #182127ee;
+    white-space: pre;
+    font-weight: 500;
+    line-height: 1.32;
+    font-size: clamp(10px, 1.42cqw, 15px);
+    pointer-events: none;
+  }
+  .is-on .readout { display: block; }
+  .is-on .cross {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 13px;
+    height: 13px;
+    pointer-events: none;
+  }
+  .is-on .cross::before,
+  .is-on .cross::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 1px;
+    background: var(--red);
+  }
+  .is-on .cross::after { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .track.is-on::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--red);
+      pointer-events: none;
+      animation: scan .54s ease-out both;
+    }
+  }
+  @keyframes scan {
+    0% { top: 0; opacity: 0; }
+    12%, 89% { opacity: 1; }
+    100% { top: 99%; opacity: 0; }
+  }
+  @container (max-width: 760px) {
+    h1 { top: max(70px, 20%); }
+  }
+  @container (max-width: 560px) {
+    .frame { aspect-ratio: 100 / 106; min-height: 377px; }
+    h1 { top: 16%; font-size: 7.35cqw; line-height: 1.12; }
+    .word { left: 6%; width: 88%; bottom: 3.9%; }
+    .tagline { display: none; }
+    .near .readout { top: 0; bottom: auto; right: calc(100% + .35em); left: auto; }
+    .far .readout { right: 0; left: auto; }
+  }
+</style>

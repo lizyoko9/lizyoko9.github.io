@@ -9,6 +9,7 @@ import remarkMath from "remark-math";
 export default defineConfig({
   site: 'https://lizyoko9.github.io',
   markdown: {
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
     processor: unified({
       remarkPlugins: [remarkMath],
       rehypePlugins: [rehypeKatex],

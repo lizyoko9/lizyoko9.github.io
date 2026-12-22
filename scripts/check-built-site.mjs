@@ -45,6 +45,9 @@ for (const [file, html] of htmlByPath) {
   assert(html.includes('property="og:image"'), route + ': missing sharing image');
   assert(html.includes('name="description"'), route + ': missing description');
   assert(html.includes('id="mobile-menu"'), route + ': missing mobile navigation');
+  for (const [pre] of html.matchAll(/<pre\b[^>]*class="astro-code\b[^>]*>/g)) {
+    assert(pre.includes('--shiki-dark:'), route + ': missing dark syntax highlighting');
+  }
   const allIds = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(allIds).size, allIds.length, route + ': duplicate IDs');
   for (const tag of html.matchAll(/<(?:a|link|script|img|source|video)\b[^>]*>/g)) {
