@@ -1,9 +1,17 @@
 type Ink = string | CanvasGradient;
 export type Bounds = { x: number; y: number; width: number; height: number };
+export const subjects = [
+  { key: 'cat', tag: 'CAT', id: '00-001', label: '抬头看燕子的猫' },
+  { key: 'runner', tag: 'HUMAN', id: '09-015', label: '跑者' },
+  { key: 'bird', tag: 'BIRD', id: '04-010', label: '飞燕' },
+] as const;
+type Subject = (typeof subjects)[number]['key'];
 const GRAIN = 28;
 
 // The grain, skyline and stars are seeded so changing theme keeps the composition fixed.
-export function drawOverpass(ctx: CanvasRenderingContext2D, w: number, h: number, night: boolean, frameWidth: number) {
+export function drawOverpass(
+  ctx: CanvasRenderingContext2D, w: number, h: number, night: boolean, frameWidth: number,
+): Record<Subject, Bounds> {
   const { canvas } = ctx;
   // The skyline and bridge fill the viewport. Keep the subjects in the same
   // centered frame as the lettering and return their bounds in canvas CSS pixels.
@@ -51,6 +59,10 @@ export function drawOverpass(ctx: CanvasRenderingContext2D, w: number, h: number
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.fill();
+  }
+  function shape(color: Ink, str: string) {
+    ctx.fillStyle = color;
+    ctx.fill(new Path2D(str));
   }
   function line(color: Ink, weight: number, ...points: number[]) {
     path(points);
@@ -307,45 +319,31 @@ export function drawOverpass(ctx: CanvasRenderingContext2D, w: number, h: number
   beam(1.028, 0.014, shine);
   rect(fade(h * 0.705, h * 0.865, verm + '00', verm + '94', verm + 'ff'), 0, h * 0.705, w, h * 0.295);
 
-  // Both figures use a 220-unit local coordinate system. Return the frame in CSS pixels.
-  function runner(x: number, y: number, size: number, alt: boolean): Bounds {
+  // Draw each subject in local coordinates and return its viewfinder in CSS pixels.
+  function runner(x: number, y: number, size: number): Bounds {
     const k = size / 220;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(k, k);
-    const jacket = alt ? (night ? '#542f35' : tower) : night ? '#465659' : '#f9efd6';
+    const jacket = night ? '#465659' : '#f9efd6';
     const skin = night ? '#854336' : '#cb8a61';
-    function shape(color: Ink, str: string) {
-      ctx.fillStyle = color;
-      ctx.fill(new Path2D(str));
-    }
     ctx.save();
     ctx.transform(1, 0, 1.04, -0.132, 0, 0);
     ctx.globalAlpha = night ? 0.55 : 0.42;
     const shadow = fade(0, -226, shade, shade + 'cc', shade + '0e');
     shape(
       shadow,
-      alt
-        ? 'M78 -1 H36 L0 -59 -51 -21 -71 -36 -22 -78 -26 -111 -52 -135 -21 -169 24 -209 49 -202 31 -147 9 -96 52 -14Z'
-        : 'M55 -1 H10 L14 -65 -24 -56 -76 -63 -95 -43 -87 -79 -39 -77 -39 -129 -76 -126 -23 -164 15 -180 21 -215 54 -208 41 -174 29 -148 63 -158 41 -123 14 -129 8 -111 43 -83 30 -12Z',
+      'M55 -1 H10 L14 -65 -24 -56 -76 -63 -95 -43 -87 -79 -39 -77 -39 -129 -76 -126 -23 -164 15 -180 21 -215 54 -208 41 -174 29 -148 63 -158 41 -123 14 -129 8 -111 43 -83 30 -12Z',
     );
     ctx.restore();
-    if (alt) {
-      shape(black, 'M-7 -110 L14 -106 Q12 -71 -10 -58 L-49 -32 -61 -43 -25 -74 Z');
-      shape(black, 'M-58 -44 L-45 -35 -56 -26 Q-57 -17 -64 -14 L-75 -34 Q-74 -42 -67 -45 Z');
-      shape(shade, 'M-24 -111 L10 -114 29 -68 52 -13 37 -5 3 -52 -12 -70 Z');
-      shape(black, 'M34 -10 L50 -15 61 -11 Q79 -12 78 -5 L48 -1 37 -1 Z');
-      line(rim, 2, 40, -1, 58, -1, 78, -5);
-    } else {
-      shape(black, 'M-23 -111 Q-2 -114 5 -100 L-15 -57 Q-20 -50 -35 -52 L-78 -63 -73 -77 -42 -76 -32 -78 Z');
-      shape(black, 'M-72 -75 L-83 -82 Q-90 -83 -90 -72 L-92 -55 -97 -49 Q-100 -42 -90 -42 L-75 -62 -69 -64 Z');
-      line(rim, 2, -86, -82, -92, -59, -99, -46);
-      shape(shade, 'M-25 -116 L4 -114 37 -91 Q49 -83 43 -69 L28 -11 13 -12 16 -68 -12 -78 Q-33 -87 -25 -116');
-      shape(black, 'M-28 -96 L16 -77 31 -75 21 -64 17 -12 11 -12 13 -67 -22 -77 Z');
-      shape(black, 'M13 -18 L29 -15 33 -10 46 -7 Q55 -6 53 -2 L11 -1 Z');
-      line(rim, 2, 11, -1, 54, -2);
-      line(skin, 1.5, 5, -112, 39, -88, 44, -82);
-    }
+    shape(black, 'M-23 -111 Q-2 -114 5 -100 L-15 -57 Q-20 -50 -35 -52 L-78 -63 -73 -77 -42 -76 -32 -78 Z');
+    shape(black, 'M-72 -75 L-83 -82 Q-90 -83 -90 -72 L-92 -55 -97 -49 Q-100 -42 -90 -42 L-75 -62 -69 -64 Z');
+    line(rim, 2, -86, -82, -92, -59, -99, -46);
+    shape(shade, 'M-25 -116 L4 -114 37 -91 Q49 -83 43 -69 L28 -11 13 -12 16 -68 -12 -78 Q-33 -87 -25 -116');
+    shape(black, 'M-28 -96 L16 -77 31 -75 21 -64 17 -12 11 -12 13 -67 -22 -77 Z');
+    shape(black, 'M13 -18 L29 -15 33 -10 46 -7 Q55 -6 53 -2 L11 -1 Z');
+    line(rim, 2, 11, -1, 54, -2);
+    line(skin, 1.5, 5, -112, 39, -88, 44, -82);
     shape(
       skin,
       'M11 -165 L28 -166 45 -146 64 -162 68 -171 77 -172 81 -161 76 -155 69 -153 51 -130 Q44 -125 37 -130 L15 -145Z',
@@ -353,7 +351,7 @@ export function drawOverpass(ctx: CanvasRenderingContext2D, w: number, h: number
     shape(black, 'M22 -163 L46 -139 66 -158 70 -153 51 -130 Q46 -125 39 -129 L12 -144Z');
     shape(black, 'M-22 -183 Q-44 -185 -48 -160 L-61 -135 Q-64 -120 -51 -119 L-23 -114 -3 -148Z');
     // Follow the silhouette only to the nose tip. A return stroke across the
-    // cheek reads as a mouth at this scale, especially on the smaller runner.
+    // cheek reads as a mouth at this scale.
     const nose = 'M49.4 -196 Q49.6 -194 48.9 -192.5 Q48.6 -191.3 51.7 -187.2';
     shape(
       skin,
@@ -366,12 +364,11 @@ export function drawOverpass(ctx: CanvasRenderingContext2D, w: number, h: number
       black,
       'M9 -193 L5 -202 10 -199 5 -208 12 -207 7 -216 19 -212 Q33 -227 50 -212 L57 -211 52 -207 56 -201 49 -202 50 -194 41 -200 37 -188 34 -193 29 -191 29 -184 19 -179 15 -183 6 -183 11 -188 2 -190Z',
     );
-    if (alt) shape(black, 'M11 -206 Q-1 -215 -16 -201 Q-27 -192 -41 -202 Q-27 -179 -5 -192Z');
     shape(
       jacket,
       'M15 -184 L34 -173 42 -158 32 -145 Q12 -139 6 -116 L17 -104 -4 -103 -31 -97 -45 -108 -35 -129 -21 -162 Q-9 -180 15 -184',
     );
-    shape(alt ? shade : night ? post : '#c38b5a', 'M29 -153 L-2 -126 -30 -112 -6 -118 9 -112 7 -126Z');
+    shape(night ? post : '#c38b5a', 'M29 -153 L-2 -126 -30 -112 -6 -118 9 -112 7 -126Z');
     shape(
       black,
       'M14 -184 Q-12 -187 -29 -165 L-32 -175 Q-46 -177 -51 -168 L-57 -146 -54 -127 Q-43 -121 -27 -130 L-21 -148 Q-3 -185 14 -178Z',
@@ -383,7 +380,7 @@ export function drawOverpass(ctx: CanvasRenderingContext2D, w: number, h: number
     );
     shape(black, 'M-7 -151 L-31 -145 -69 -124 -83 -120 -92 -116 -75 -118 -33 -132 -3 -140Z');
     shape(jacket, 'M15 -174 Q1 -179 -10 -167 L-31 -157 -20 -134 7 -148 16 -155Z');
-    if (!alt) line(black, 2, 7, -148, -21, -134);
+    line(black, 2, 7, -148, -21, -134);
     ctx.restore();
     return {
       x: Math.round(x - k * 106),
@@ -392,9 +389,89 @@ export function drawOverpass(ctx: CanvasRenderingContext2D, w: number, h: number
       height: Math.round(size + 12 * u),
     };
   }
-  const people = {
-    far: runner(at(narrow ? 0.838 : 0.841), h * 0.695, Math.min(h * 0.25, frameWidth * 0.272), true),
-    near: runner(at(narrow ? 0.472 : 0.622), h * 0.745, Math.min(h * 0.372, frameWidth * 0.38), false),
+
+  function sittingCat(): Bounds {
+    const width = narrow ? frameWidth * 0.2 : Math.max(56, Math.min(h * 0.148, frameWidth * 0.092));
+    const scale = width / 120;
+    const height = 112 * scale;
+    const x = at(narrow ? 0.144 : 0.381) - width / 2;
+    const y = h * (narrow ? 0.749 : 0.754) - height;
+    const glint = night ? '#222c3b' : '#2b4046';
+    const dark = night ? '#070a12' : '#0f1e25';
+    const bib = night ? '#eed2aa' : '#fff6df';
+    const ear = night ? '#824746' : '#ad6e5b';
+    const body = 'M51 99 Q33 91 41 70 C46 57 61 54 67 36 Q62 31 63 22 L56 11 Q55 8 58 9 L74 14 Q78 11 83 11 L89 5 Q91 3 91 6 L92 13 Q97 14 99 19 L103 19 Q104 22 102 24 Q102 31 96 35 L91 38 C95 48 92 59 89 66 L88 91 C88 96 97 95 96 102 Q94 104 83 103 L81 97 Q81 102 75 103 L56 103Z';
+    const tail = 'M60 92 C44 90 32 99 19 94 Q9 90 14 83 C18 78 12 74 8 80 C-1 94 13 106 36 104 L62 102Z';
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    // Project the silhouette from the line where the paws touch the deck.
+    ctx.save();
+    ctx.translate(0, 103);
+    ctx.transform(1, 0, 0.86, -0.135, 0, 0);
+    ctx.translate(0, -103);
+    ctx.globalAlpha = night ? 0.38 : 0.28;
+    shape(shade, body);
+    shape(shade, tail);
+    ctx.restore();
+    shape(dark, tail);
+    shape(black, body);
+    shape(glint, 'M42 74 Q45 64 54 58 Q63 51 68 39 L66 50 Q70 49 73 46 L65 57 Q52 61 42 74Z M68 32 L64 23 L59 12 L74 16 L85 13 L75 20Z');
+    shape(dark, 'M50 74 C65 57 85 77 70 95 Q80 95 81 101 L76 103 L52 103 Q42 102 37 97 Q54 100 64 95 C82 82 64 61 50 74Z');
+    shape(ear, 'M61 13 L73 16 L67 22Z');
+    shape(bib, 'M102 23 Q103 32 91 38 Q96 50 87 67 L84 62 L82 65 C82 56 76 53 74 42 L81 46 L78 37 L82 39 L83 33 Q93 34 98 23Z');
+    shape(bib, 'M81 95 Q85 96 89 94 C91 96 97 95 96 102 Q95 104 83 103Z M70 96 Q81 95 81 101 Q81 104 68 103Z');
+    shape(night ? '#ffdc8e' : '#efc15c', 'M87 22 Q90 18 95 17.5 Q95 25 87 22Z');
+    shape(black, 'M92 17.5 L93.5 17.5 L93 23 L92 22Z M99 19 L103 18.7 L102 22 L101 22Z');
+    line(black, 0.8, 96, 26, 111, 22);
+    line(black, 0.75, 96, 27.5, 112, 27);
+    line(black, 0.65, 95, 29, 108, 32);
+    ctx.restore();
+    return { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) };
+  }
+
+  function swallow(): Bounds {
+    const span = narrow ? frameWidth * 0.162 : frameWidth * 0.0756;
+    const scale = span / 140;
+    const cx = at(narrow ? 0.828 : 0.842);
+    const cy = h * (narrow ? 0.47 : 0.378);
+    const ink = night ? '#0c121f' : '#142933';
+    const feather = night ? '#697a90' : '#345060';
+    const cover = night ? '#3d4c61' : '#233c49';
+    const breast = night ? '#ffe0ae' : '#ffefd3';
+
+    ctx.save();
+    ctx.translate(cx - span / 2, cy - 44 * scale);
+    ctx.scale(scale, scale);
+    shape(cover, 'M60 45 L40 37 L6 34 Q23 41 49 47 Q29 53 5 70 Q30 60 53 57 L76 51Z');
+    shape(ink, 'M61 46 Q48 42 6 34 Q29 43 50 47 L5 70 L53 53 L71 51Z');
+    shape(ink, 'M71 45 L46 24 Q34 11 20 5 Q54 4 77 17 Q84 21 97 38 L90 47Z');
+    shape(feather, 'M21 5 Q56 5 76 17 L91 34 L74 22 L61 18 L63 21Z');
+    shape(cover, 'M45 13 L74 26 L86 41 L66 32Z');
+    shape(ink, 'M40 38 Q63 41 76 35 L102 31 Q114 20 125 27 L129 30 L136 31 L127 35 Q115 43 103 47 C83 56 64 56 43 52 L57 46Z');
+    shape(breast, 'M52 51 Q75 44 92 41 L112 39 Q98 50 77 53 Q63 55 52 51Z');
+    shape(night ? '#ed8954' : '#bc4529', 'M111 34 Q121 36 128 33 L118 40 L112 43 L107 39Z');
+    shape(ink, 'M93 38 Q102 51 84 67 Q74 76 32 84 Q46 76 55 63 L63 49 Q72 37 93 38Z');
+    shape(feather, 'M90 40 Q97 53 80 65 L45 80 Q59 69 66 52Z');
+    shape(cover, 'M83 42 L65 53 L53 72 L67 63 L78 60Z');
+    shape(ink, 'M93 39 L87 53 L68 65 L63 66 L77 53 L66 56 L52 72 L65 49 Q79 37 93 39Z');
+    circle(breast, 122, 29.8, 1.25);
+    ctx.restore();
+
+    // Keep a usable touch target around the wings at small sizes.
+    const width = Math.max(46, span);
+    const height = Math.max(44, 88 * scale);
+    return {
+      x: Math.round(cx - width / 2), y: Math.round(cy - height / 2),
+      width: Math.round(width), height: Math.round(height),
+    };
+  }
+
+  const bounds = {
+    cat: sittingCat(),
+    runner: runner(at(narrow ? 0.472 : 0.622), h * 0.745, Math.min(h * 0.372, frameWidth * 0.38)),
+    bird: swallow(),
   };
 
   // Keep paper grain off the type and the controls above the canvas.
@@ -408,5 +485,5 @@ export function drawOverpass(ctx: CanvasRenderingContext2D, w: number, h: number
   }
   ctx.putImageData(image, 0, 0);
 
-  return people;
+  return bounds;
 }

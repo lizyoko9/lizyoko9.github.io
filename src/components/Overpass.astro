@@ -1,15 +1,11 @@
 ---
 import { Maximize2, Minimize2 } from '@lucide/astro';
+import { subjects } from '../lib/overpass';
 import Wordmark from './Wordmark.astro';
-
-const runners = [
-  { position: 'near', id: '09-015', label: '前景跑者' },
-  { position: 'far', id: '04-010', label: '远处跑者' },
-];
 ---
 
 <section class="overpass" aria-labelledby="intro-heading">
-  <canvas id="bridge" role="img" aria-label="红色天桥上，两名背着书包的年轻人正在奔跑" hidden></canvas>
+  <canvas id="bridge" role="img" aria-label="红色天桥上，黑白猫坐在跑者身后，抬头望向前方飞过的燕子" hidden></canvas>
   <svg class="matte" aria-hidden="true"><path fill-rule="evenodd" /></svg>
   <div class="frame">
     <h1 id="intro-heading">记录成长，<br />也记录技术探索<span>。</span></h1>
@@ -19,31 +15,31 @@ const runners = [
       <small lang="la">ARS LONGA, VITA BREVIS</small>
     </a>
   </div>
-  {runners.map(({ position, id, label }) => (
+  {subjects.map(({ key, tag, id, label }) => (
     <button
       type="button"
-      class:list={['track', position]}
-      aria-label={`HUMAN ${id}，${label}，切换天桥全景`}
+      class:list={['track', key]}
+      aria-label={`${tag} ${id}，${label}，切换天桥全景`}
       aria-controls="bridge"
-      aria-describedby={`bounds-${position}`}
+      aria-describedby={`bounds-${key}`}
       aria-pressed="false"
       hidden
     >
       <span class="serial">
-        <span class="subject" lang="en">HUMAN</span>
+        <span class="subject" lang="en">{tag}</span>
         <span>{id}</span>
         <Maximize2 class="expand-mark" size="1em" aria-hidden="true" />
         <Minimize2 class="collapse-mark" size="1em" aria-hidden="true" />
       </span>
       <span class="scan" aria-hidden="true"></span>
       <span class="cross" aria-hidden="true"></span>
-      <span class="readout" id={`bounds-${position}`}></span>
+      <span class="readout" id={`bounds-${key}`}></span>
     </button>
   ))}
 </section>
 
 <script>
-  import { drawOverpass, type Bounds } from '../lib/overpass';
+  import { drawOverpass, subjects, type Bounds } from '../lib/overpass';
 
   function setupCover(scene: HTMLElement) {
     const canvas = scene.querySelector('canvas')!;
@@ -52,9 +48,9 @@ const runners = [
     const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
     if (!ctx) return;
 
-    const near = scene.querySelector<HTMLButtonElement>('.near')!;
-    const far = scene.querySelector<HTMLButtonElement>('.far')!;
-    const buttons = [near, far];
+    const tracks = subjects.map(({ key }) => ({
+      key, button: scene.querySelector<HTMLButtonElement>(`.track.${key}`)!,
+    }));
     const digits = (value: number) => String(value).padStart(3, '0');
 
     function align(button: HTMLButtonElement, { x, y, width, height }: Bounds) {
@@ -66,7 +62,7 @@ const runners = [
       button.hidden = false;
     }
 
-    // Cut the two viewfinders out of one paper layer using canvas CSS coordinates.
+    // Cut the viewfinders out of one paper layer using canvas CSS coordinates.
     // Only the paper fades when toggling, so neither the figures nor the grain move.
     const windowPath = ({ x, y, width, height }: Bounds) => `M${x} ${y}h${width}v${height}h-${width}Z`;
     let lastFrame = '';
@@ -74,14 +70,17 @@ const runners = [
       const { width, height } = scene.getBoundingClientRect();
       const frameWidth = frame.getBoundingClientRect().width;
       const night = document.documentElement.classList.contains('dark');
-      const key = `${width}:${height}:${frameWidth}:${night}`;
-      if (!width || !height || key === lastFrame) return;
+      const frameKey = `${width}:${height}:${frameWidth}:${night}`;
+      if (!width || !height || frameKey === lastFrame) return;
       const bounds = drawOverpass(ctx, width, height, night, frameWidth);
-      matte.setAttribute('d', `M0 0H${width}V${height}H0Z${windowPath(bounds.near)}${windowPath(bounds.far)}`);
-      align(near, bounds.near);
-      align(far, bounds.far);
+      let paper = `M0 0H${width}V${height}H0Z`;
+      for (const { key, button } of tracks) {
+        paper += windowPath(bounds[key]);
+        align(button, bounds[key]);
+      }
+      matte.setAttribute('d', paper);
       canvas.hidden = false;
-      lastFrame = key;
+      lastFrame = frameKey;
     };
     render();
     new ResizeObserver(render).observe(scene);
@@ -89,16 +88,16 @@ const runners = [
 
     function setPanorama(open: boolean) {
       scene.classList.toggle('panorama', open);
-      for (const button of buttons) {
+      for (const { button } of tracks) {
         button.setAttribute('aria-pressed', String(open));
       }
     }
 
     function inspect(active: HTMLButtonElement) {
-      for (const button of buttons) button.classList.toggle('is-on', button === active);
+      for (const { button } of tracks) button.classList.toggle('is-on', button === active);
     }
 
-    for (const button of buttons) {
+    for (const { button } of tracks) {
       button.addEventListener('pointerenter', (event) => {
         if (event.pointerType !== 'touch') inspect(button);
       });
@@ -213,10 +212,11 @@ const runners = [
   }
   .serial {
     position: absolute;
+    isolation: isolate;
     display: flex;
     align-items: center;
     gap: .36em;
-    max-width: 100%;
+    width: max-content;
     left: 0;
     bottom: calc(100% + 2px);
     letter-spacing: -.045em;
@@ -224,12 +224,22 @@ const runners = [
     text-shadow: 0 0 1px var(--halo), 0 0 3px var(--halo);
   }
   .serial > span { font-size: max(10px, .86em); }
+  .panorama .serial::before {
+    content: '';
+    position: absolute;
+    inset: -1px 1.2em -1px -2px;
+    z-index: -1;
+    background: var(--e-paper);
+    opacity: .9;
+  }
+  .panorama .track.is-on .serial::before { right: -1px; }
   .subject { letter-spacing: .01em; }
-  .serial :global(svg) { opacity: 0; }
+  .serial :global(svg) { flex: none; opacity: 0; }
   .track.is-on .serial :global(svg) { opacity: 1; }
   .track[aria-pressed="false"] :global(.collapse-mark),
   .track[aria-pressed="true"] :global(.expand-mark) { display: none; }
   @media (hover: none) {
+    .panorama .serial::before { right: -1px; }
     .serial :global(svg) { opacity: 1; }
   }
   .readout {
@@ -299,11 +309,18 @@ const runners = [
     .serial { gap: .25em; }
     .subject { letter-spacing: inherit; }
   }
+  @container (560px < width <= 880px) {
+    .bird .readout { top: calc(100% + .35em); bottom: auto; }
+  }
   @container (max-width: 560px) {
     .frame { aspect-ratio: 100 / 106; min-height: 377px; }
     h1 { top: 16%; font-size: 7.35cqw; line-height: 1.12; }
     .word { left: 6%; width: 88%; bottom: 3.9%; }
     .tagline { display: none; }
-    .near .readout { top: 0; bottom: auto; right: calc(100% + .35em); left: auto; }
+    .runner .readout { top: 0; bottom: auto; right: calc(100% + .35em); left: auto; }
+    .bird .serial, .bird .readout { left: auto; right: 0; }
+  }
+  @container (max-width: 355px) {
+    .cat .readout { left: -.65em; }
   }
 </style>
